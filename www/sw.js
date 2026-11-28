@@ -1,10 +1,10 @@
 /* Jarquía: funciona sin cobertura. Solo guarda en caché los archivos de la propia app;
    nunca datos del usuario (esos viven en el almacenamiento del navegador). */
 'use strict';
-const CACHE = 'jarquia-1.0.0';
+const CACHE = 'jarquia-2.0.0';
 const ASSETS = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
-  'fonts/atkinson-hyperlegible-latin-400-normal.woff2', 'fonts/atkinson-hyperlegible-latin-700-normal.woff2', 'fonts/fredoka-latin-600-normal.woff2'];
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/logo-arco.svg', 'icons/sebka-ladrillo.svg', 'icons/cenefa.svg', 'fotos/bienvenida-aguacate-mar.jpg', 'fotos/tienda-mango-osteen.jpg',
+  'fonts/atkinson-hyperlegible-latin-400-normal.woff2', 'fonts/atkinson-hyperlegible-latin-700-normal.woff2', 'fonts/bricolage-700.woff2', 'fonts/bricolage-800.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

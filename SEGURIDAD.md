@@ -11,11 +11,17 @@
 | Ninguna conexión a terceros | Política de seguridad de contenido (CSP) con `connect-src 'self'`; fuentes e iconos autoalojados; sin analítica, publicidad ni librerías externas |
 | Nada de código inyectado | `script-src 'self'` sin scripts en línea en la web; todo texto del usuario pasa por `esc()` antes de entrar en el HTML (probado con `<img onerror>` en nombres y frases) |
 | Sin estilos en línea | `style-src 'self'`: la página no admite estilos inyectados |
-| Copias que no contaminan | Al recuperar una copia se valida su forma y se limpian textos, números y longitudes antes de usarla |
+| Copias que no contaminan | Al recuperar una copia se valida su forma y se limpian textos, números y longitudes antes de usarla; el número de cada pedido solo puede ser un entero (se usa en atributos del HTML; probado, y la prueba falla si se quita la protección) |
 | Límites de entrada | Longitud máxima en todos los campos y cantidades acotadas |
 | Sin cobertura con seguridad | El modo sin conexión guarda en caché solo los archivos de la app, nunca datos del usuario, y solo del mismo origen |
 | Enlaces externos | WhatsApp se abre con `rel="noopener noreferrer"` y la página no envía la dirección de origen (`referrer: no-referrer`) |
 | Publicación | GitHub Pages con HTTPS; los flujos de GitHub Actions no guardan credenciales y usan versiones exactas de las dependencias (`npm ci` con lockfile, 0 vulnerabilidades conocidas al crearlo) |
+
+**Datos fiscales y de cobro (1.1).** El NIF, la dirección y el IBAN del agricultor, y el NIF, email y dirección de sus clientes, se guardan también solo en el móvil. El archivo para el gestor lleva esos datos: se comparte desde el móvil y conviene mandarlo por un canal seguro. Las celdas del CSV que empiezan por `=`, `+`, `-` o `@` se neutralizan para que no se ejecuten como fórmulas al abrirlo en Excel.
+
+**Foto de la finca (1.3).** Se elige o se hace con la cámara, se reduce en el propio móvil a 960 px como JPEG y se guarda solo en el almacenamiento local. Al recuperar una copia solo se acepta si es una imagen JPEG válida y de tamaño limitado. Se recomienda no sacar personas ni matrículas en ella.
+
+**Facturas.** En esta versión la factura es un modelo marcado como no válido. Un programa que emite facturas de verdad es un «sistema informático de facturación» sujeto a Verifactu (registro inalterable, huella encadenada, QR, envío a la AEAT y declaración responsable del fabricante). En la parte 2 se decide entre conectar un programa que ya cumpla o certificar Jarquía como tal.
 
 **Qué no protege y hay que decir:**
 

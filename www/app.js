@@ -3,7 +3,7 @@
    Todo texto que viene del usuario pasa por esc() antes de entrar en el HTML. */
 'use strict';
 (() => {
-const VERSION = '1.0.0';
+const VERSION = '2.0.0';
 const KEY = 'jarquia-v1';
 
 /* ---------- dibujos de las frutas ---------- */
@@ -16,7 +16,25 @@ pitaya:'<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="36" rx=
 maracuya:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="36" r="20" fill="url(#g-mara)"/><g fill="#c9a6d8" opacity=".6"><circle cx="24" cy="30" r="1.6"/><circle cx="38" cy="26" r="1.6"/><circle cx="42" cy="40" r="1.6"/><circle cx="28" cy="44" r="1.6"/><circle cx="33" cy="35" r="1.6"/></g><path d="M32 16l3-8" stroke="#3f6b1f" stroke-width="3"/><circle cx="25" cy="27" r="4" fill="#fff" opacity=".25"/></svg>',
 papaya:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c9 0 13 10 14 22 1 15-5 30-14 30S17 43 18 28C19 16 23 6 32 6z" fill="url(#g-papa)"/><path d="M28 10c2 10 1 26-2 40" stroke="#c96a10" stroke-width="2" fill="none" opacity=".5"/><path d="M30 6c0-3 4-3 4 0" stroke="#3f6b1f" stroke-width="3" fill="none"/></svg>',
 lichi:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="36" r="19" fill="url(#g-lichi)"/><g fill="#7d0f16" opacity=".55"><circle cx="24" cy="30" r="2"/><circle cx="32" cy="26" r="2"/><circle cx="40" cy="31" r="2"/><circle cx="27" cy="39" r="2"/><circle cx="36" cy="40" r="2"/><circle cx="31" cy="48" r="2"/><circle cx="43" cy="44" r="2"/></g><path d="M32 17l-2-8" stroke="#5a3a1a" stroke-width="3"/></svg>'};
-const TABS = [['inicio','Inicio','<path d="M4 12l8-7 8 7v8h-5v-5H9v5H4z"/>'],['cosecha','Cosecha','<path d="M3 9h18l-2 11H5z"/><path d="M8 9l4-5 4 5" fill="none" stroke="currentColor" stroke-width="2"/>'],['pedidos','Pedidos','<path d="M6 3h12v18H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6M9 16h4" stroke="currentColor" stroke-width="2"/>'],['vender','Vender','<path d="M3 11l15-7v16L3 13z"/><path d="M6 13l2 7h3l-2-6"/>'],['mas','Más','<circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>']];
+const AI = {
+inicio:'<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h4.5v-5h3v5H18V9.5"/>',
+cosecha:'<path d="M3.5 10h17l-1.7 9.2a1 1 0 0 1-1 .8H6.2a1 1 0 0 1-1-.8z"/><path d="M8.5 10L12 5l3.5 5M9.5 14v3M14.5 14v3"/>',
+pedidos:'<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 3.5h6v3H9zM9 12.5l2 2 4-4M9 17.5h6"/>',
+vender:'<path d="M4 10v4h3l8 4.5V5.5L7 10z"/><path d="M18 9.5a3.2 3.2 0 0 1 0 5M7 14l1.6 5.5h2.6L10 14"/>',
+mas:'<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>',
+plazo:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4.5l3 2M9.5 2.5h5"/>',
+chev:'<path d="M9.5 6l6 6-6 6"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+reloj:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+aviso:'<path d="M12 3.5l9 16H3z"/><path d="M12 10v4M12 17v.2"/>',
+banco:'<path d="M3.5 9.5L12 4.5l8.5 5M5.5 10v7M10 10v7M14 10v7M18.5 10v7M3.5 19.5h17"/>',
+camion:'<path d="M3 6.5h11v9H3zM14 10h4l3 3v2.5h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+nuevo:'<circle cx="12" cy="12" r="4" fill="currentColor"/>',
+euro:'<path d="M17 6.8A6.5 6.5 0 1 0 17 17.2"/><path d="M4.5 10.5h9M4.5 13.5h9"/>',
+foto:'<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'};
+const ai = (k, c) => `<svg${c ? ` class="${c}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AI[k]}</svg>`;
+const TABS = [['inicio','Inicio'],['cosecha','Cosecha'],['pedidos','Pedidos'],['vender','Vender']];
+const openSec = new Set(); let focusOrd = null;
 
 /* ---------- catálogo: frutas subtropicales de la Axarquía ---------- */
 const P = [
@@ -32,6 +50,7 @@ const P = [
 {id:'papa',f:'Papaya',v:'',k:'papaya',caja:5,part:3.0,neg:2.4,coste:1.2,al:['papaya','papayas']},
 {id:'lichi',f:'Lichi',v:'',k:'lichi',caja:2,part:8.0,neg:6.5,coste:3.2,al:['lichi','litchi','lichis']}];
 const FRUTAS = [...new Set(P.map(p => p.k))];
+const CIERRES = ['el miércoles a las 20:00','el martes a las 20:00','el viernes a las 14:00'];
 const ENTREGAS = ['Recogida en la finca','Reparto propio','Ruta compartida con vecinos'];
 const DEMOS = ['treinta cajas de hass de la finca de arriba','veinte cajas de quei de la de arriba','pues lo de siempre, lo de allí'];
 const zeroStock = () => Object.fromEntries(P.map(p => [p.id, 0]));
@@ -56,6 +75,23 @@ const blank = (n, pueblo) => ({v:1, farmer:{n:n||'', pueblo:pueblo||''},
 
 let S = null;
 
+/* Ajustes por defecto y puesta al día de datos guardados con versiones anteriores */
+const DEF_SET = {fs:'n', hc:false, regimen:'reagp', nif:'', dir:'', iban:'', email:'', gestor:'', serie:'A'};
+function upgrade(d){
+  d.set = {...DEF_SET, ...(d.set || {})};
+  if (d.cierre && !CIERRES.includes(d.cierre)) delete d.cierre;
+  if (d.farmer && d.farmer.foto && !(typeof d.farmer.foto === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.farmer.foto) && d.farmer.foto.length < 600000)) delete d.farmer.foto;
+  d.invNext = d.invNext || {};
+  d.orders.forEach(o => {
+    o.pay = o.pay || {st:o.st === 'cobrado' ? 'cobrado' : 'pendiente', paid:o.st === 'cobrado' ? [{amt:tot(o, d).total, date:isoDays(-5), m:'Efectivo'}] : [], m:''};
+    if (o.st === 'cobrado') o.st = 'entregado';
+    if ((o.st === 'entregado') && !o.delivered) o.delivered = isoDays(-5);
+    if (!o.reg && o.st !== 'nuevo') o.reg = d.set.regimen;
+  });
+  d.clients.forEach(c => { c.nif = c.nif || ''; c.dir = c.dir || ''; });
+  return d;
+}
+
 /* ---------- utilidades ---------- */
 const $ = id => document.getElementById(id);
 const view = $('view');
@@ -64,14 +100,28 @@ const prod = id => P.find(p => p.id === id);
 const cli = id => S.clients.find(c => c.id === id) || {id, n:'Cliente borrado', t:'part', z:'', tel:''};
 const finca = id => S.fincas.find(f => f.id === id) || S.fincas[0];
 const name = p => p.v ? p.f + ' ' + p.v : p.f;
-const eur = n => n.toLocaleString('es-ES', {style:'currency', currency:'EUR'});
-const num = n => n.toLocaleString('es-ES', {maximumFractionDigits:1});
+const eur = n => n.toLocaleString('es-ES', {style:'currency', currency:'EUR', useGrouping:'always'});
+const num = n => n.toLocaleString('es-ES', {maximumFractionDigits:1, useGrouping:'always'});
+const dec = n => Number(n).toFixed(2).replace('.', ',');
 const price = (p, t) => (S.prices[p.id] && S.prices[p.id][t] != null) ? S.prices[p.id][t] : p[t];
-const tot = o => { const base = o.items.reduce((a, i) => a + i.kg * i.pr, 0); const comp = cli(o.c).t === 'neg' ? Math.round(base * 12) / 100 : 0; return {base, comp, total:base + comp, kg:o.items.reduce((a, i) => a + i.kg, 0)}; };
+/* Importes del pedido. Régimen agrario (reagp): a negocios se suma la compensación del 12 %, a particulares nada.
+   Régimen general: IVA del 4 % (fruta fresca) a todos. Se redondea a céntimos. */
+const r2 = n => Math.round(n * 100) / 100;
+const tot = (o, d) => { const D = d || S; const c = D.clients.find(x => x.id === o.c) || {t:'part'}; const base = r2(o.items.reduce((a, i) => a + i.kg * i.pr, 0));
+  const gen = (o.reg || (D.set && D.set.regimen)) === 'general'; const comp = !gen && c.t === 'neg' ? r2(base * 0.12) : 0; const iva = gen ? r2(base * 0.04) : 0;
+  return {base, comp, iva, total:r2(base + comp + iva), kg:o.items.reduce((a, i) => a + i.kg, 0)}; };
+const isoDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const fmtD = iso => { if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return esc(iso || ''); const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-ES', {day:'numeric', month:'short', year:'numeric'}); };
+const paidOf = o => r2((o.pay && o.pay.paid || []).reduce((a, p) => a + p.amt, 0));
+const pendingOf = o => Math.max(0, r2(tot(o).total - paidOf(o)));
+const dueOf = o => { if (!o.delivered) return ''; const d = new Date(o.delivered + 'T12:00:00'); d.setDate(d.getDate() + (cli(o.c).t === 'neg' ? 30 : 0)); return d.toISOString().slice(0, 10); };
+const isPaid = o => o.pay && o.pay.st === 'cobrado';
+const overdue = o => !isPaid(o) && o.delivered && dueOf(o) < isoDays(0);
+const owed = () => S.orders.filter(o => o.st === 'entregado' && !isPaid(o));
 const clean = (s, max) => String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max || 80);
 const today = () => new Date().toLocaleDateString('es-ES', {day:'numeric', month:'short'});
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('No se ha podido guardar en este móvil'); } }
-function load(){ try { const d = JSON.parse(localStorage.getItem(KEY)); return valid(d) ? d : null; } catch (e) { return null; } }
+function load(){ try { const d = JSON.parse(localStorage.getItem(KEY)); return valid(d) ? upgrade(d) : null; } catch (e) { return null; } }
 function valid(d){ return d && d.v === 1 && d.farmer && Array.isArray(d.fincas) && Array.isArray(d.clients) && d.stock && Array.isArray(d.orders); }
 const waPhone = t => { const d = String(t || '').replace(/\D/g, ''); if (!d) return ''; return d.length === 9 ? '34' + d : d; };
 const waLink = (msg, tel) => 'https://wa.me/' + (waPhone(tel) || '') + '?text=' + encodeURIComponent(msg);
@@ -110,86 +160,172 @@ const bestOf = alts => alts.filter(Boolean).map(a => ({a, r:parse(a)})).sort((x,
 const route = () => (location.hash || '#inicio').slice(1);
 const mic = s => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 18v4M8 22h8" stroke="currentColor" stroke-width="2"/></svg>`;
 function render(){
+  applyView(); $('readBtn').hidden = !('speechSynthesis' in window);
+  S.orders.forEach(o => { if (!o.pay) o.pay = {st:'pendiente', paid:[], m:''}; });
   const r = route(), buyer = r === 'cliente';
-  $('tabs').hidden = buyer;
+  $('tabs').hidden = buyer; $('masLink').hidden = buyer;
   const nuevos = S.orders.filter(o => o.st === 'nuevo').length;
-  $('tabs').innerHTML = TABS.map(([id, l, ic]) => `<a href="#${id}"${r === id ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ic}</svg>${l}${id === 'pedidos' && nuevos ? `<span class="badge">${nuevos}</span>` : ''}</a>`).join('');
-  $('who').textContent = buyer ? 'Vista previa del cliente' : [S.farmer.n, S.farmer.pueblo].filter(Boolean).join(' · ');
+  $('tabs').innerHTML = TABS.map(([id, l]) => `<a href="#${id}"${r === id ? ' aria-current="page"' : ''}><span class="ti">${ai(id)}${id === 'pedidos' && nuevos ? `<span class="badge">${nuevos}</span>` : ''}</span>${l}</a>`).join('');
+  $('who').textContent = buyer ? 'Vista previa del cliente' : '';
+  const top = $('top'); if (view.contains(top)) view.before(top);
+  if (r === 'mas') $('masLink').setAttribute('aria-current', 'page'); else $('masLink').removeAttribute('aria-current');
   view.innerHTML = ({inicio:vInicio, cosecha:vCosecha, pedidos:vPedidos, vender:vVender, mas:vMas, cliente:vCliente}[r] || vInicio)();
-  view.querySelectorAll('.bar[data-w]').forEach(b => { b.style.width = b.dataset.w + '%'; });
+  view.querySelectorAll('.bar[data-w], .lvl i[data-w]').forEach(b => { b.style.width = b.dataset.w + '%'; });
+  (view.querySelector('.band') || view).prepend(top);
   if (buyer) buyerTotal();
   view.scrollTop = 0;
+  if (focusOrd) { const d = $('o-' + focusOrd); focusOrd = null; if (d) { d.scrollIntoView({block:'start'}); d.querySelector('summary').focus({preventScroll:true}); } }
 }
-function greeting(){ const h = new Date().getHours(); return h < 14 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'; }
+/* ---------- piezas de la identidad: banda de sebka, cenefa y hornacina ---------- */
+const ARCO = 'M0 56V26C0 11 14 3 26 0C38 3 52 11 52 26V56Z';
+const arch = (k, c) => `<svg class="arch${c ? ' ' + c : ''}" viewBox="0 0 52 56" aria-hidden="true"><path class="fondo" d="${ARCO}"/><g transform="translate(14 22)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${AI[k]}</g></svg>`;
+const band = (title, sub, extra) => `<section class="band"><h1 class="title">${title}</h1>${sub ? `<p class="bsub">${sub}</p>` : ''}${extra || ''}</section><div class="cenefa" aria-hidden="true"></div>`;
+const isOpen = id => openSec.has(id) ? ' open' : '';
+const sec = (id, title, hint, body) => `<details class="sec" id="sec-${id}"${isOpen('sec-' + id)}><summary><span class="grow">${title}${hint ? `<small>${hint}</small>` : ''}</span>${ai('chev', 'chev')}</summary><div class="secbody">${body}</div></details>`;
 function vInicio(){
-  const disp = Object.values(S.stock).reduce((a, b) => a + b, 0);
-  const nuevos = S.orders.filter(o => o.st === 'nuevo').length;
-  const deben = S.orders.filter(o => o.st === 'entregado').reduce((a, o) => a + tot(o).total, 0);
+  const t = tareas(), first = t[0];
+  const mic = `<button class="archmic" type="button" data-go="cosecha"><svg viewBox="0 0 52 56" aria-hidden="true"><path class="fondo" d="${ARCO}"/><g transform="translate(13 19) scale(1.08)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></g></svg><span>Apuntar cosecha</span></button>`;
+  const hola = `Hola${S.farmer.n ? ', ' + esc(S.farmer.n) : ''}`;
+  let next;
+  if (!first) next = `<div class="next ok">${arch('check', 'k-ok')}<span class="grow"><b class="ntxt">Tienes todo al día</b><span class="muted">Sin pedidos por responder ni cobros fuera de plazo</span></span></div>`;
+  else next = `<h2 class="sr">Lo siguiente que toca</h2><button class="next" type="button" data-go="pedidos" data-open="${first.id}">${arch(first.ic, 'k-' + first.k)}<span class="grow"><span class="ntxt">${first.txt}</span><span class="nnum">${first.num}</span><span class="muted">${first.sub}</span></span>${ai('chev', 'chev')}</button>
+  ${t.length > 1 ? `<button class="morelink" type="button" data-go="pedidos">Y ${t.length - 1} ${t.length === 2 ? 'cosa' : 'cosas'} más</button>` : ''}`;
+  return band(hola, S.farmer.pueblo ? esc(S.farmer.pueblo) + ', Axarquía' : '', mic) + `<div class="home">${next}</div>`;
+}
+/* Lo que toca hacer, ordenado por urgencia; en Inicio solo se enseña lo primero */
+function tareas(){
+  const t = [];
+  S.orders.filter(o => o.st === 'entregado' && overdue(o)).forEach(o => t.push({id:o.id, k:'venc', ic:'plazo', txt:`Cobrar a ${esc(cli(o.c).n)}`, sub:`Vencido el ${fmtD(dueOf(o))}`, num:eur(pendingOf(o))}));
+  S.orders.filter(o => o.st === 'nuevo').forEach(o => t.push({id:o.id, k:'nuevo', ic:'pedidos', txt:`Responder a ${esc(cli(o.c).n)}`, sub:'Pedido nuevo: acéptalo o di que no puedes', num:num(tot(o).kg) + ' kg'}));
+  S.orders.filter(o => o.st === 'entregado' && !isPaid(o) && o.pay.st === 'avisado').forEach(o => t.push({id:o.id, k:'banco', ic:'banco', txt:`Mira en el banco el pago de ${esc(cli(o.c).n)}`, sub:`Dice que ha pagado por ${esc(o.pay.m || 'transferencia')}`, num:eur(pendingOf(o))}));
+  S.orders.filter(o => o.st === 'aceptado').forEach(o => t.push({id:o.id, k:'entrega', ic:'camion', txt:`Entregar a ${esc(cli(o.c).n)}`, sub:esc(ENTREGAS[o.e] || 'Entrega'), num:num(tot(o).kg) + ' kg'}));
+  return t;
+}
+function almacen(){
   const top = P.filter(p => S.stock[p.id] > 0).sort((a, b) => S.stock[b.id] - S.stock[a.id]);
-  return `<h1 class="title">${greeting()}${S.farmer.n ? ', ' + esc(S.farmer.n) : ''}</h1>
-  <div class="stats"><div class="stat"><b>${num(disp)} kg</b><span>para vender</span></div><div class="stat"><b>${nuevos}</b><span>pedido${nuevos === 1 ? '' : 's'} nuevo${nuevos === 1 ? '' : 's'}</span></div><div class="stat"><b>${eur(deben).replace(',00', '')}</b><span>te deben</span></div></div>
-  <button class="big main" type="button" data-go="cosecha">${mic(44)}<span>Apuntar cosecha<small>Hablando o escribiendo</small></span></button>
-  <button class="big" type="button" data-go="pedidos">${ICONS.chirimoya}<span>Ver pedidos<small>${nuevos ? `Tienes ${nuevos} por aceptar` : 'Todo al día'}</small></span></button>
-  <button class="big" type="button" data-go="vender">${ICONS.aguacate}<span>Vender esta semana<small>Manda tu oferta por WhatsApp</small></span></button>
-  <h2 class="h2">En el almacén</h2>
-  ${top.length ? top.map(p => `<div class="row"><span class="ico">${ICONS[p.k]}</span><span class="grow">${name(p)}</span><span class="num">${num(S.stock[p.id])} kg</span></div>`).join('') : '<p class="muted">Vacío. Apunta lo que coges y aparecerá aquí.</p>'}`;
+  if (!top.length) return '<p class="muted">Vacío. Lo que apuntes aparece aquí.</p>';
+  const max = Math.max(...top.map(x => S.stock[x.id]));
+  return '<div class="panelbox">' + top.map(p => `<div class="row f-${p.k}"><span class="ico">${ICONS[p.k]}</span><span class="grow">${name(p)}<span class="lvl"><i data-w="${Math.max(6, Math.round(S.stock[p.id] / max * 100))}"></i></span></span><span class="num">${num(S.stock[p.id])} kg</span></div>`).join('') + '</div>';
 }
 function vCosecha(){
-  return `<h1 class="title">Apuntar cosecha</h1><p class="sub">Di lo que has cogido, como se lo dirías a un vecino.</p>
-  <button class="mic" type="button" id="micBtn" aria-label="Pulsa y habla">${mic(64)}</button>
-  <p class="miclabel">Pulsa y habla</p>
+  const disp = Object.values(S.stock).reduce((a, b) => a + b, 0);
+  const mic = `<button class="archmic" type="button" id="micBtn" aria-label="Pulsa y habla"><svg viewBox="0 0 52 56" aria-hidden="true"><path class="fondo" d="${ARCO}"/><g transform="translate(13 19) scale(1.08)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></g></svg><span>Pulsa y habla</span></button>`;
+  return band('Apuntar cosecha', 'Dilo como se lo dirías a un vecino', mic) + `
   <p class="muted center">Por ejemplo: «treinta cajas de Hass de la finca de arriba»${S.demoVoice ? '<br>Voz de demostración activada' : ''}</p>
   <div class="or">o escríbelo</div>
   <label for="txt" class="first muted">Qué has cogido</label>
   <textarea id="txt" maxlength="160" placeholder="12 cajas de chirimoya de la huerta del río"></textarea>
-  <div class="btns"><button class="btn" type="button" id="txtBtn">Apuntar</button><button class="btn alt" type="button" id="pickBtn">Elegir con fotos</button></div>
+  <div class="stackbtns"><button class="btn" type="button" id="txtBtn">Apuntar</button><button class="btn alt" type="button" id="pickBtn">Elegir la fruta con dibujos</button></div>
+  <h2 class="h2">En el almacén <span class="count">${num(disp)} kg</span></h2>
+  ${almacen()}
   <h2 class="h2">Apuntado hoy</h2>
-  ${S.log.length ? S.log.slice(0, 20).map(l => { const p = prod(l.p); return `<div class="row"><span class="ico">${ICONS[p.k]}</span><span class="grow">${name(p)}<br><span class="muted">${esc(finca(l.finca).n)} · ${esc(l.h)}</span></span><span class="num">+${num(l.kg)} kg</span></div>`; }).join('') : '<p class="muted">Todavía nada. Lo que apuntes aparece aquí y en el almacén.</p>'}`;
+  ${S.log.length ? '<div class="panelbox">' + S.log.slice(0, 20).map(l => { const p = prod(l.p); return `<div class="row f-${p.k}"><span class="ico sm">${ICONS[p.k]}</span><span class="grow">${name(p)}<br><span class="muted">${esc(finca(l.finca).n)} · ${esc(l.h)}</span></span><span class="num">+${num(l.kg)} kg</span></div>`; }).join('') + '</div>' : '<p class="muted">Todavía nada. Lo que apuntes aparece aquí y en el almacén.</p>'}`;
+}
+function payLine(o){
+  if (o.st === 'nuevo' || o.st === 'rechazado') return '';
+  const pend = pendingOf(o), paid = paidOf(o), due = dueOf(o);
+  let pill, txt;
+  if (isPaid(o)) { const last = o.pay.paid[o.pay.paid.length - 1]; pill = `<span class="pill pagado">${ai('check')}Cobrado</span>`; txt = last ? `${esc(last.m)} · ${fmtD(last.date)}` : ''; }
+  else if (overdue(o)) { pill = `<span class="pill vencido">${ai('aviso')}Vencido</span>`; txt = `Debía pagar el ${fmtD(due)} · faltan ${eur(pend)}`; }
+  else if (o.pay.st === 'avisado') { pill = `<span class="pill avisado">${ai('banco')}Dice que ha pagado</span>`; txt = `${esc(o.pay.m || 'Transferencia')} · compruébalo en tu banco`; }
+  else { pill = `<span class="pill">${ai('reloj')}Sin cobrar</span>`; txt = due ? `Plazo hasta el ${fmtD(due)}` : 'Se cobra al entregar o según acordéis'; }
+  return `<div class="paystate">${pill}<span class="muted">${txt}${paid && !isPaid(o) ? ` · cobrado ${eur(paid)}` : ''}</span></div>`;
+}
+/* Estado de un pedido en palabras, con su color y la cifra que importa */
+function ordState(o){
+  const t = tot(o);
+  if (o.st === 'nuevo') return {k:'nuevo', ic:'nuevo', txt:'Pedido nuevo', amt:num(t.kg) + ' kg'};
+  if (o.st === 'rechazado') return {k:'off', ic:'aviso', txt:'No aceptado', amt:eur(t.total)};
+  if (isPaid(o)) return {k:'ok', ic:'check', txt:o.st === 'entregado' ? 'Entregado y cobrado' : 'Cobrado, por entregar', amt:eur(t.total)};
+  if (overdue(o)) return {k:'venc', ic:'plazo', txt:'Sin cobrar, vencido', amt:eur(pendingOf(o))};
+  if (o.pay.st === 'avisado') return {k:'banco', ic:'banco', txt:'Dice que ha pagado', amt:eur(pendingOf(o))};
+  if (o.st === 'aceptado') return {k:'entrega', ic:'camion', txt:'Por entregar', amt:eur(t.total)};
+  return {k:'pend', ic:'reloj', txt:'Entregado, sin cobrar', amt:eur(pendingOf(o))};
+}
+function ordRow(o){
+  const c = cli(o.c), t = tot(o), pend = pendingOf(o), s = ordState(o);
+  const items = o.items.map(i => num(i.kg) + ' kg de ' + name(prod(i.p))).join(', ');
+  const btn = (a, l, k) => `<button class="${k}" type="button" data-act="${a}" data-id="${o.id}">${l}</button>`;
+  const link = (msg, l) => c.tel ? `<a class="btn alt" href="${esc(waLink(msg, c.tel))}" target="_blank" rel="noopener noreferrer">${l}</a>` : '';
+  let acts = '';
+  if (o.st === 'nuevo') acts = btn('aceptar', 'Aceptar', 'btn') + btn('rechazar', 'No puedo', 'btn alt');
+  if (o.st === 'aceptado') acts = btn('entregar', 'Ya está entregado', 'btn') + link(`Hola, soy ${S.farmer.n || 'tu agricultor'}. Te confirmo el pedido: ${items}. Total ${eur(t.total)}.`, 'Avisar por WhatsApp');
+  if ((o.st === 'aceptado' || o.st === 'entregado') && !isPaid(o)) {
+    acts += btn('cobrar', o.pay.st === 'avisado' ? 'Comprobado: cobrado' : 'Apuntar cobro', 'btn y');
+    if (o.pay.st !== 'avisado') acts += btn('avisado', 'Dice que ha pagado', 'btn alt');
+    if (o.st === 'entregado') acts += link(`Hola, soy ${S.farmer.n || 'tu agricultor'}. Te recuerdo el pago del pedido (${items}): ${eur(pend)}${S.set.iban ? '. Puedes hacer transferencia a ' + S.set.iban : ''}. ¡Gracias!`, 'Recordar el pago');
+  }
+  if (isPaid(o)) acts += btn('descobrar', 'Deshacer el cobro', 'btn alt');
+  if (o.st !== 'rechazado') acts += btn('papeles', (o.reg || S.set.regimen) === 'general' ? 'Factura y papeles' : 'Papeles', 'btn alt');
+  return `<details class="ord k-${s.k}" id="o-${o.id}"${isOpen('o-' + o.id)}>
+  <summary>${arch(s.ic, 'k-' + s.k)}<span class="grow"><span class="oname">${esc(c.n)}</span><span class="ostate">${s.txt}</span></span><span class="oamt">${s.amt}</span>${ai('chev', 'chev')}</summary>
+  <div class="obody">
+    <p class="muted meta">${c.t === 'neg' ? 'Negocio' : 'Particular'}${c.z ? ' · ' + esc(c.z) : ''} · ${esc(o.d)}${o.inv ? ' · factura ' + esc(o.inv.num) : ''}</p>
+    ${o.items.map(i => { const p = prod(i.p); return `<div class="row tight"><span class="ico sm">${ICONS[p.k]}</span><span class="grow">${num(i.kg)} kg ${name(p)}<br><span class="muted">${eur(i.pr)}/kg</span></span><span class="num">${eur(i.kg * i.pr)}</span></div>`; }).join('')}
+    ${t.comp ? `<div class="row tight"><span class="grow muted">Compensación agraria 12 %</span><span class="num">${eur(t.comp)}</span></div>` : ''}
+    ${t.iva ? `<div class="row tight"><span class="grow muted">IVA 4 %</span><span class="num">${eur(t.iva)}</span></div>` : ''}
+    <div class="row tight"><span class="grow"><b>Total</b><br><span class="muted">${ENTREGAS[o.e] || ''}</span></span><span class="num big2">${eur(t.total)}</span></div>
+    ${payLine(o)}
+    <div class="btns">${acts}</div>
+  </div></details>`;
 }
 function vPedidos(){
-  const groups = [['Nuevos', o => o.st === 'nuevo'], ['En marcha', o => o.st === 'aceptado' || o.st === 'entregado'], ['Terminados', o => o.st === 'cobrado' || o.st === 'rechazado']];
-  const lbl = {nuevo:'Nuevo', aceptado:'Aceptado', entregado:'Entregado, sin cobrar', cobrado:'Cobrado', rechazado:'No aceptado'};
-  const act = {nuevo:[['aceptar','Aceptar','btn'],['rechazar','No puedo','btn alt']], aceptado:[['entregar','Ya está entregado','btn']], entregado:[['cobrar','Ya está cobrado','btn y']], cobrado:[], rechazado:[]};
-  if (!S.orders.length) return `<h1 class="title">Pedidos</h1><p class="sub">Aún no hay pedidos. Cuando un cliente te pida, apúntalo aquí o usa la vista previa del cliente en Vender.</p><button class="btn wide" type="button" id="newOrder">Apuntar un pedido</button>`;
-  return `<h1 class="title">Pedidos</h1><button class="btn alt wide small" type="button" id="newOrder">Apuntar un pedido que te han hecho</button>` + groups.map(([g, f]) => {
-    const os = S.orders.filter(f); if (!os.length) return '';
-    return `<h2 class="h2">${g}</h2>` + os.map(o => { const c = cli(o.c), t = tot(o); const wa = o.st === 'aceptado' && c.tel ? `<a class="btn alt" href="${esc(waLink(`Hola, soy ${S.farmer.n || 'tu agricultor'}. Te confirmo el pedido: ${o.items.map(i => num(i.kg) + ' kg de ' + name(prod(i.p))).join(', ')}. Total ${eur(t.total)}.`, c.tel))}" target="_blank" rel="noopener noreferrer">Avisar por WhatsApp</a>` : '';
-      return `<div class="card${o.st === 'nuevo' ? ' new' : ''}">
-      <div class="head"><h3 class="h3">${esc(c.n)}</h3><span class="pill ${o.st}">${lbl[o.st]}</span></div>
-      <p class="muted meta">${c.t === 'neg' ? 'Negocio' : 'Particular'}${c.z ? ' · ' + esc(c.z) : ''} · ${esc(o.d)}</p>
-      ${o.items.map(i => { const p = prod(i.p); return `<div class="row tight"><span class="ico sm">${ICONS[p.k]}</span><span class="grow">${num(i.kg)} kg ${name(p)}<br><span class="muted">${eur(i.pr)}/kg</span></span><span class="num">${eur(i.kg * i.pr)}</span></div>`; }).join('')}
-      ${t.comp ? `<div class="row tight"><span class="grow muted">Compensación agraria 12 %</span><span class="num">${eur(t.comp)}</span></div>` : ''}
-      <div class="row tight"><span class="grow"><b>Total</b><br><span class="muted">${ENTREGAS[o.e] || ''}</span></span><span class="num big2">${eur(t.total)}</span></div>
-      <div class="btns">${act[o.st].map(([a, l, k]) => `<button class="${k}" type="button" data-act="${a}" data-id="${o.id}">${l}</button>`).join('')}${wa}${o.st !== 'rechazado' ? `<button class="btn alt" type="button" data-act="papeles" data-id="${o.id}">Papeles</button>` : ''}</div></div>`; }).join('');
-  }).join('');
+  if (!S.orders.length) return band('Pedidos', 'Aún no hay pedidos') + `<p class="sub">Cuando un cliente te pida, apúntalo aquí o usa la vista previa del cliente en Vender.</p><button class="btn wide" type="button" id="newOrder">Apuntar un pedido</button>`;
+  const done = o => o.st === 'rechazado' || (o.st === 'entregado' && isPaid(o));
+  const rank = o => o.st === 'nuevo' ? 0 : overdue(o) ? 1 : o.pay.st === 'avisado' && !isPaid(o) ? 2 : o.st === 'aceptado' ? 3 : 4;
+  const act = S.orders.filter(o => !done(o)).sort((a, b) => rank(a) - rank(b)), fin = S.orders.filter(done);
+  return band('Pedidos', act.length ? `${act.length} por hacer` : 'Todo hecho') +
+  (act.length ? `<div class="ords">${act.map(ordRow).join('')}</div>` : '<p class="sub">No tienes nada pendiente.</p>') +
+  `<button class="btn alt wide" type="button" id="newOrder">Apuntar un pedido</button>` +
+  (fin.length ? `<details class="sec" id="sec-fin"${isOpen('sec-fin')}><summary><span class="grow">Terminados<small>${fin.length} pedido${fin.length === 1 ? '' : 's'} entregados y cobrados o no aceptados</small></span>${ai('chev', 'chev')}</summary><div class="ords">${fin.map(ordRow).join('')}</div></details>` : '');
 }
 function vVender(){
   const av = P.filter(p => S.stock[p.id] > 0);
-  if (!av.length) return `<h1 class="title">Vender esta semana</h1><p class="sub">No tienes nada en el almacén. Apunta primero tu cosecha.</p><button class="btn wide" type="button" data-go="cosecha">Apuntar cosecha</button>`;
-  return `<h1 class="title">Vender esta semana</h1><p class="sub">Elige qué ofreces y a qué precio. Se lo mandas a tus clientes por WhatsApp.</p>
+  if (!av.length) return band('Vender esta semana', 'No tienes nada en el almacén') + `<p class="sub">Apunta primero tu cosecha.</p><button class="btn wide" type="button" data-go="cosecha">Apuntar cosecha</button>`;
+  return band('Vender esta semana', 'Elige qué ofreces y a qué precio') + `
   ${av.map(p => { const on = !!S.offer[p.id], pp = price(p, 'part'), pn = price(p, 'neg'); return `<div class="card">
-    <div class="cardhead"><span class="ico lg">${ICONS[p.k]}</span><div class="grow"><h3 class="h3">${name(p)}</h3><span class="muted">Tienes ${num(S.stock[p.id])} kg · caja de ${p.caja} kg</span></div>
-    <label class="switch" for="of-${p.id}"><input type="checkbox" id="of-${p.id}" data-offer="${p.id}"${on ? ' checked' : ''}>Ofrecer</label></div>
-    ${on ? `<div class="price"><div><label for="pp-${p.id}">Particular, €/kg</label><input type="number" step="0.1" min="0" max="999" inputmode="decimal" id="pp-${p.id}" data-price="${p.id}" data-t="part" value="${pp}"></div><div><label for="pn-${p.id}">Negocio, €/kg</label><input type="number" step="0.1" min="0" max="999" inputmode="decimal" id="pn-${p.id}" data-price="${p.id}" data-t="neg" value="${pn}"></div></div>
+    <div class="cardhead"><span class="ico lg">${ICONS[p.k]}</span><div class="grow"><h3 class="h3">${name(p)}</h3><span class="muted">Tienes ${num(S.stock[p.id])} kg · caja de ${p.caja} kg</span></div></div>
+    <label class="switch offer" for="of-${p.id}"><input type="checkbox" id="of-${p.id}" data-offer="${p.id}"${on ? ' checked' : ''}>Ofrecer esta semana</label>
+    ${on ? `<div class="price"><div><label for="pp-${p.id}">Particular, €/kg</label><input type="text" inputmode="decimal" maxlength="6" autocomplete="off" id="pp-${p.id}" data-price="${p.id}" data-t="part" value="${dec(pp)}"></div><div><label for="pn-${p.id}">Negocio, €/kg</label><input type="text" inputmode="decimal" maxlength="6" autocomplete="off" id="pn-${p.id}" data-price="${p.id}" data-t="neg" value="${dec(pn)}"></div></div>
     ${Math.min(pp, pn) < p.coste ? `<div class="warn">Por debajo de lo que te cuesta producirlo (${eur(p.coste)}/kg). La ley de la cadena no permite que un comprador te pague menos que tu coste.</div>` : ''}` : ''}</div>`; }).join('')}
   <h2 class="h2">Cómo lo entregas</h2>
   ${ENTREGAS.map((e, i) => `<label class="switch" for="en-${i}"><input type="checkbox" id="en-${i}" data-ent="${i}"${S.ent[i] ? ' checked' : ''}>${e}</label>`).join('')}
-  <label for="cierre">Pedidos hasta</label><select id="cierre"><option>el miércoles a las 20:00</option><option>el martes a las 20:00</option><option>el viernes a las 14:00</option></select>
+  <label for="cierre">Pedidos hasta</label><select id="cierre">${CIERRES.map(x => `<option${(S.cierre || 'el miércoles a las 20:00') === x ? ' selected' : ''}>${x}</option>`).join('')}</select>
+  <h2 class="h2">Así lo recibirán tus clientes</h2>
+  ${P.some(p => S.offer[p.id] && S.stock[p.id] > 0) ? `<div class="wa" aria-label="Vista previa del mensaje de WhatsApp"><div class="bubble">${esc(offerMsg())}<span class="wameta">${new Date().toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'})} ${ai('check')}${ai('check')}</span></div></div>` : '<p class="muted">Activa al menos una fruta para ver el mensaje.</p>'}
   <div class="stackbtns"><button class="btn y wide" type="button" id="sendBtn">Mandar por WhatsApp</button><button class="btn alt wide" type="button" data-go="cliente">Ver lo que verá tu cliente</button></div>`;
+}
+function offerMsg(){
+  const av = P.filter(p => S.offer[p.id] && S.stock[p.id] > 0), cierre = S.cierre || 'el miércoles a las 20:00';
+  return `Buenas, soy ${S.farmer.n || 'tu agricultor'}${S.farmer.pueblo ? ', de ' + S.farmer.pueblo : ''}. Esta semana tengo:\n${av.map(p => `· ${name(p)}: ${eur(price(p, 'part'))}/kg particular, ${eur(price(p, 'neg'))}/kg negocio (caja de ${p.caja} kg)`).join('\n')}\n\nDime qué quieres y cuántas cajas. Pedidos hasta ${cierre}.\nEntrega: ${ENTREGAS.filter((x, i) => S.ent[i]).join(', ').toLowerCase()}.`;
 }
 function vCliente(){
   const av = P.filter(p => S.offer[p.id] && S.stock[p.id] > 0);
   const quien = S.clients.length ? `<label for="quien">Quién pide</label><select id="quien">${S.clients.map(c => `<option value="${esc(c.id)}">${esc(c.n)} (${c.t === 'neg' ? 'negocio' : 'particular'})</option>`).join('')}</select>` : '<p class="warn">Añade antes algún cliente en Más.</p>';
   return `<button class="btn alt small" type="button" data-go="vender">Volver a tu app</button>
   <p class="preview mt">Vista previa: así lo verá tu cliente cuando la app tenga cuentas. Ahora el pedido se guarda en este móvil.</p>
-  <div class="story">${ICONS.aguacate}<div><h1>${esc(S.farmer.n || 'Tu finca')}${S.farmer.pueblo ? ', de ' + esc(S.farmer.pueblo) : ''}</h1><p class="muted">Fruta subtropical de la Axarquía cogida en su punto, del árbol a tu casa o a tu negocio.</p></div></div>
+  <section class="shop">
+    <div class="cover">${S.farmer.foto ? `<img src="${esc(S.farmer.foto)}" alt="La finca de ${esc(S.farmer.n || 'tu agricultor')}">` : '<img src="fotos/tienda-mango-osteen.jpg" alt="Mangos en el árbol, con bancales al fondo" width="1120" height="490">'}</div>
+    <div class="who2"><span class="avatar" aria-hidden="true">${esc((S.farmer.n || 'J').trim().charAt(0).toUpperCase())}</span><div><h1 class="h3">${esc(S.farmer.n || 'Tu agricultor')}${S.farmer.pueblo ? ', de ' + esc(S.farmer.pueblo) : ''}</h1><p class="muted">Axarquía · Málaga · ${esc(S.fincas.map(f => f.n).join(' y '))}</p></div></div>
+    <p class="pitch">Fruta cogida en su punto, del árbol a tu casa o a tu negocio, sin intermediarios.</p>
+  </section>
   ${quien}
   <h2 class="h2">Esta semana</h2>
-  ${av.map(p => `<div class="row"><span class="ico">${ICONS[p.k]}</span><span class="grow">${name(p)}<br><span class="muted" data-pr="${p.id}"></span></span>
-    <span class="qty sm"><button type="button" data-q="${p.id}" data-d="-1" aria-label="Una caja menos de ${name(p)}">−</button><output id="q-${p.id}">0</output><button type="button" data-q="${p.id}" data-d="1" aria-label="Una caja más de ${name(p)}">+</button></span></div>`).join('') || '<p class="muted">No hay oferta esta semana.</p>'}
+  ${av.map(p => `<div class="prod f-${p.k}"><span class="fruitbg">${ICONS[p.k]}</span><div><h3 class="h3">${name(p)}</h3><span class="fresh">${ai('check')}Cogido esta semana en ${esc(S.farmer.pueblo || 'la Axarquía')}</span></div>
+    <div class="buyrow"><p data-pr="${p.id}"></p><span class="qty sm"><button type="button" data-q="${p.id}" data-d="-1" aria-label="Una caja menos de ${name(p)}">−</button><output id="q-${p.id}" aria-live="polite">0</output><button type="button" data-q="${p.id}" data-d="1" aria-label="Una caja más de ${name(p)}">+</button></span></div></div>`).join('') || '<p class="muted">No hay oferta esta semana.</p>'}
   <label for="ent">Entrega</label><select id="ent">${ENTREGAS.map((e, i) => S.ent[i] ? `<option value="${i}">${e}</option>` : '').join('')}</select>
-  <div class="row"><span class="grow"><b>Total</b><br><span class="muted" id="totNote"></span></span><span class="num big2" id="totBuyer">0,00 €</span></div>
-  <button class="btn y wide" type="button" id="orderBtn"${S.clients.length ? '' : ' disabled'}>Hacer pedido</button>`;
+  <div class="checkout"><div class="grow"><span class="muted">Total</span><b class="num" id="totBuyer">0,00 €</b><span class="muted small" id="totNote"></span></div>
+  <button class="btn y" type="button" id="orderBtn"${S.clients.length ? '' : ' disabled'}>Hacer pedido</button></div>`;
+}
+function gestorBlock(){
+  const rows = gestorRows(), sm = gestorSum(rows), [a, b, label] = periodRange(gestorPeriod), gen = S.set.regimen === 'general';
+  const body = `Hola, te paso las ventas de ${S.farmer.n || 'mi explotación'} de ${label} (${fmtD(a)} a ${fmtD(b)}):\n\nVentas entregadas: ${rows.length}\nBase: ${eur(sm.base)}${sm.iva ? '\nIVA 4 %: ' + eur(sm.iva) : ''}${sm.comp ? '\nCompensación agraria 12 %: ' + eur(sm.comp) : ''}\nTotal: ${eur(sm.total)}\nCobrado: ${eur(sm.cob)}\nPendiente: ${eur(Math.max(0, r2(sm.total - sm.cob)))}\n\nTe adjunto el archivo con el detalle.`;
+  const mail = S.set.gestor ? `<a class="btn alt" href="${esc('mailto:' + encodeURIComponent(S.set.gestor) + '?subject=' + encodeURIComponent('Ventas de ' + label + ' · ' + (S.farmer.n || '')) + '&body=' + encodeURIComponent(body))}">Escribir a tu gestor</a>` : '';
+  return `<div class="chips">${[['mes','Este mes'],['mesant','Mes pasado'],['tri','Este trimestre'],['triant','Trimestre pasado']].map(([k, l]) => `<button class="chip" type="button" data-period="${k}" aria-pressed="${gestorPeriod === k}">${l}</button>`).join('')}</div>
+  <div class="sum"><div><span class="muted">Ventas entregadas</span><b>${rows.length}</b></div><div><span class="muted">Total</span><b>${eur(sm.total)}</b></div><div><span class="muted">Cobrado</span><b>${eur(sm.cob)}</b></div><div><span class="muted">Pendiente</span><b>${eur(Math.max(0, r2(sm.total - sm.cob)))}</b></div></div>
+  <p class="muted">Base ${eur(sm.base)}${sm.iva ? ` + IVA 4 % ${eur(sm.iva)}` : ''}${sm.comp ? ` + compensación agraria ${eur(sm.comp)}` : ''}.</p>
+  <div class="stackbtns"><button class="btn" type="button" id="csvBtn">Descargar el archivo para tu gestor</button>${mail}</div>
+  <p class="muted">${S.set.gestor ? 'El email se abre escrito; adjunta el archivo que acabas de descargar.' : 'Pon el email de tu gestor en Facturación para escribirle desde aquí.'}</p>`;
 }
 function vMas(){
   const vend = S.orders.filter(o => ['aceptado','entregado','cobrado'].includes(o.st));
@@ -198,24 +334,43 @@ function vMas(){
   vend.forEach(o => o.items.forEach(i => { per[i.p].kg += i.kg; per[i.p].eur += i.kg * i.pr; }));
   const rows = P.filter(p => per[p.id].eur > 0).sort((a, b) => per[b.id].eur - per[a.id].eur);
   const max = Math.max(1, ...rows.map(p => per[p.id].eur)), total = rows.reduce((a, p) => a + per[p.id].eur, 0);
-  return `<h1 class="title">Cuentas de la campaña</h1><p class="sub">${rows.length ? 'Lo vendido por fruta: ' + eur(total) + '.' : 'Aún no hay ventas.'}</p>
-  ${rows.map(p => `<div class="barrow"><div class="line"><span>${name(p)}</span><b>${eur(per[p.id].eur)}</b></div><div class="bar" data-w="${Math.max(4, Math.round(per[p.id].eur / max * 100))}"></div><span class="muted">${num(per[p.id].kg)} kg</span></div>`).join('')}
-  <div class="card"><h3 class="h3">Lo que pagas a Jarquía</h3><p>2 céntimos por kilo vendido con la app: ${num(kgApp)} kg × 0,02 € = <b>${eur(kgApp * 0.02)}</b>. Apuntar la cosecha y llevar clientes es gratis.</p></div>
-  <h2 class="h2">Clientes</h2>
-  ${S.clients.map(c => { const os = S.orders.filter(o => o.c === c.id && o.st !== 'rechazado'); const v = os.reduce((a, o) => a + tot(o).total, 0) + (S.prev[c.id] || 0); const d = os.filter(o => o.st === 'entregado').reduce((a, o) => a + tot(o).total, 0);
-    return `<div class="row"><span class="grow">${esc(c.n)}<br><span class="muted">${c.t === 'neg' ? 'Negocio' : 'Particular'}${c.z ? ' · ' + esc(c.z) : ''}${d ? ' · te debe ' + eur(d) : ''}</span></span><span class="num">${eur(v)}</span><button class="btn alt small" type="button" data-delcli="${esc(c.id)}" aria-label="Borrar ${esc(c.n)}">Borrar</button></div>`; }).join('') || '<p class="muted">Todavía no tienes clientes.</p>'}
-  <button class="btn wide" type="button" id="addCli">Añadir cliente</button>
-  <h2 class="h2">Tu finca</h2>
+  const cuentas = `${rows.map(p => `<div class="barrow f-${p.k}"><div class="line"><span class="ico xs">${ICONS[p.k]}</span><span class="grow">${name(p)}</span><b>${eur(per[p.id].eur)}</b></div><div class="bar" data-w="${Math.max(4, Math.round(per[p.id].eur / max * 100))}"></div><span class="muted">${num(per[p.id].kg)} kg</span></div>`).join('') || '<p class="muted">Aún no hay ventas.</p>'}
+  <div class="card fee"><h3 class="h3">Lo que pagas a Jarquía</h3><p>2 céntimos por kilo vendido con la app: ${num(kgApp)} kg × 0,02 € = <b>${eur(kgApp * 0.02)}</b>. Apuntar la cosecha y llevar clientes es gratis.</p></div>`;
+  const clientes = `${S.clients.map(c => { const os = S.orders.filter(o => o.c === c.id && o.st !== 'rechazado'); const v = os.reduce((a, o) => a + tot(o).total, 0) + (S.prev[c.id] || 0); const d = os.filter(o => o.st === 'entregado' && !isPaid(o)).reduce((a, o) => a + pendingOf(o), 0);
+    return `<div class="row"><span class="grow">${esc(c.n)}<br><span class="muted">${c.t === 'neg' ? 'Negocio' : 'Particular'}${c.z ? ' · ' + esc(c.z) : ''}${d ? ' · te debe ' + eur(d) : ''}</span></span><span class="num">${eur(v)}</span><button class="btn alt small" type="button" data-editcli="${esc(c.id)}" aria-label="Editar ${esc(c.n)}">Editar</button></div>`; }).join('') || '<p class="muted">Todavía no tienes clientes.</p>'}
+  <button class="btn wide" type="button" id="addCli">Añadir cliente</button>`;
+  const ver = `<label>Tamaño de la letra</label><div class="chips">${[['n','Normal'],['l','Grande'],['xl','Muy grande']].map(([k, l]) => `<button class="chip" type="button" data-fsz="${k}" aria-pressed="${S.set.fs === k}">${l}</button>`).join('')}</div>
+  <label class="switch" for="hc"><input type="checkbox" id="hc"${S.set.hc ? ' checked' : ''}>Más contraste</label>
+  <p class="muted">${'speechSynthesis' in window ? 'El botón del altavoz, arriba, lee en voz alta lo que hay en pantalla.' : 'Este teléfono no permite leer en voz alta desde la app; puedes usar el lector de pantalla del propio móvil.'}</p>`;
+  const fact = `<p class="muted">El régimen de IVA te lo confirma tu gestor. La mayoría de agricultores autónomos están en el régimen agrario.</p>
+  <div class="chips"><button class="chip" type="button" data-reg="reagp" aria-pressed="${S.set.regimen === 'reagp'}">Régimen agrario (compensación 12 %)</button><button class="chip" type="button" data-reg="general" aria-pressed="${S.set.regimen === 'general'}">Régimen general (factura con IVA 4 %)</button></div>
+  <label for="setNif">Tu NIF</label><input type="text" id="setNif" maxlength="12" autocomplete="off" autocapitalize="characters" value="${esc(S.set.nif)}">
+  <label for="setDir">Tu dirección fiscal</label><input type="text" id="setDir" maxlength="120" value="${esc(S.set.dir)}">
+  <label for="setIban">Tu cuenta para transferencias (IBAN)</label><input type="text" id="setIban" maxlength="34" autocomplete="off" autocapitalize="characters" value="${esc(S.set.iban)}">
+  <label for="setEmail">Tu email</label><input type="email" id="setEmail" maxlength="80" inputmode="email" value="${esc(S.set.email)}">
+  <label for="setGestor">Email de tu gestor</label><input type="email" id="setGestor" maxlength="80" inputmode="email" value="${esc(S.set.gestor)}">
+  ${S.set.regimen === 'general' ? `<label for="setSerie">Serie de tus facturas</label><input type="text" id="setSerie" maxlength="6" autocapitalize="characters" value="${esc(S.set.serie)}">` : ''}`;
+  const finca = `<div class="fotobox">${S.farmer.foto ? `<img src="${esc(S.farmer.foto)}" alt="Foto de tu finca">` : `<span class="tile">${ai('foto')}</span>`}<div class="grow"><b>Foto de tu finca</b><p class="muted">La verán tus clientes al hacer el pedido. Se guarda solo en este móvil.</p></div></div>
+  <div class="btns"><button class="btn alt" type="button" id="fotoBtn">${S.farmer.foto ? 'Cambiar la foto' : 'Hacer o elegir foto'}</button>${S.farmer.foto ? '<button class="btn alt" type="button" id="fotoDel">Quitar la foto</button>' : ''}</div>
+  <input class="filein" type="file" id="fotoFile" accept="image/*" capture="environment" aria-label="Foto de tu finca" tabindex="-1">
   <label for="fn">Tu nombre</label><input type="text" id="fn" maxlength="40" autocomplete="given-name" value="${esc(S.farmer.n)}">
   <label for="fp">Pueblo</label><input type="text" id="fp" maxlength="40" value="${esc(S.farmer.pueblo)}">
-  ${S.fincas.map((f, i) => `<label for="fi-${i}">Finca ${i + 1}</label><input type="text" id="fi-${i}" data-finca-n="${i}" maxlength="40" value="${esc(f.n)}">`).join('')}
-  <h2 class="h2">Voz</h2>
-  <label class="switch" for="demoVoice"><input type="checkbox" id="demoVoice"${S.demoVoice ? ' checked' : ''}>Voz de demostración (para presentaciones: el micrófono no se usa)</label>
-  <p class="muted">Con la voz normal, el dictado lo hace el propio teléfono con el servicio de Google o Apple. Jarquía no guarda el audio.</p>
-  <h2 class="h2">Tus datos</h2>
-  <p class="muted">Todo lo que apuntas se guarda solo en este móvil. No se envía a ningún servidor.</p>
-  <div class="stackbtns"><button class="btn alt" type="button" id="exportBtn">Hacer copia de seguridad</button><button class="btn alt" type="button" id="importBtn">Recuperar una copia</button><input class="filein" type="file" id="importFile" accept="application/json,.json" aria-label="Archivo de copia de Jarquía" tabindex="-1"><button class="btn alt" type="button" id="sampleBtn">Cargar la finca de ejemplo</button><button class="btn danger" type="button" id="wipeBtn">Borrar todos mis datos</button></div>
-  <p class="muted">Jarquía ${VERSION} · versión para enseñar. Fuentes Atkinson Hyperlegible y Fredoka con licencia SIL OFL.</p>`;
+  ${S.fincas.map((f, i) => `<label for="fi-${i}">Finca ${i + 1}</label><input type="text" id="fi-${i}" data-finca-n="${i}" maxlength="40" value="${esc(f.n)}">`).join('')}`;
+  const voz = `<label class="switch" for="demoVoice"><input type="checkbox" id="demoVoice"${S.demoVoice ? ' checked' : ''}>Voz de demostración (para presentaciones: el micrófono no se usa)</label>
+  <p class="muted">Con la voz normal, el dictado lo hace el propio teléfono con el servicio de Google o Apple. Jarquía no guarda el audio.</p>`;
+  const datos = `<p class="muted">Todo lo que apuntas se guarda solo en este móvil. No se envía a ningún servidor.</p>
+  <div class="stackbtns"><button class="btn alt" type="button" id="exportBtn">Hacer copia de seguridad</button><button class="btn alt" type="button" id="importBtn">Recuperar una copia</button><input class="filein" type="file" id="importFile" accept="application/json,.json" aria-label="Archivo de copia de Jarquía" tabindex="-1"><button class="btn alt" type="button" id="sampleBtn">Cargar la finca de ejemplo</button><button class="btn danger" type="button" id="wipeBtn">Borrar todos mis datos</button></div>`;
+  const deben = owed().reduce((a, o) => a + pendingOf(o), 0);
+  return band('Más', 'Cuentas, clientes, papeles y ajustes') + `<div class="secs">
+  ${sec('cuentas', 'Cuentas de la campaña', rows.length ? 'Vendido ' + eur(total) : 'Aún no hay ventas', cuentas)}
+  ${sec('clientes', 'Clientes', `${S.clients.length} cliente${S.clients.length === 1 ? '' : 's'}${deben ? ' · te deben ' + eur(deben) : ''}`, clientes)}
+  ${sec('gestor', 'Para tu gestor', 'El archivo de ventas del mes o del trimestre', gestorBlock())}
+  ${sec('ver', 'Ver mejor', 'Letra más grande y más contraste', ver)}
+  ${sec('fact', 'Facturación', S.set.regimen === 'general' ? 'Régimen general, IVA 4 %' : 'Régimen agrario, compensación 12 %', fact)}
+  ${sec('finca', 'Tu finca', 'Foto, nombre y fincas', finca)}
+  ${sec('voz', 'Voz', S.demoVoice ? 'Voz de demostración activada' : 'Dictado del teléfono', voz)}
+  ${sec('datos', 'Tus datos', 'Copia de seguridad y finca de ejemplo', datos)}</div>
+  <p class="muted">Jarquía ${VERSION} · versión para enseñar. Fuentes Atkinson Hyperlegible y Bricolage Grotesque con licencia SIL OFL.</p>`;
 }
 
 /* ---------- hojas ---------- */
@@ -276,29 +431,105 @@ async function listen(){
 
 /* ---------- avisos con deshacer ---------- */
 let undoFn = null, tt = null;
-function toast(msg, undo){ $('toastMsg').textContent = msg; undoFn = undo || null; $('toastUndo').hidden = !undo; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => { $('toast').hidden = true; undoFn = null; }, 6000); }
+function toast(msg, undo){ const ok = /^(Apuntado|Guardado|Pedido recibido|Cobrado|Foto guardada|Copiado)/.test(msg); $('toastIco').hidden = !ok; if (ok) { const ic = $('toastIco'); ic.classList.remove('draw'); void ic.offsetWidth; ic.classList.add('draw'); } $('toastMsg').textContent = msg; undoFn = undo || null; $('toastUndo').hidden = !undo; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => { $('toast').hidden = true; undoFn = null; }, 6000); }
 
-/* ---------- papeles ---------- */
+/* ---------- papeles y facturas ---------- */
+const PAGOS = ['Transferencia', 'Efectivo', 'Bizum', 'Tarjeta'];
+function invoiceMissing(c){ const m = []; if (!S.farmer.n) m.push('tu nombre'); if (!S.set.nif) m.push('tu NIF'); if (!S.set.dir) m.push('tu dirección fiscal'); if (!c.nif) m.push('el NIF del cliente'); if (!c.dir) m.push('la dirección del cliente'); return m; }
+function emitInvoice(o){
+  const c = cli(o.c), miss = invoiceMissing(c);
+  if (miss.length) { toast('Falta ' + miss.join(', ')); return; }
+  const y = new Date().getFullYear(), n = (S.invNext[y] || 1);
+  o.inv = {num:`${S.set.serie || 'A'}-${y}-${String(n).padStart(4, '0')}`, date:isoDays(0)}; S.invNext[y] = n + 1; save(); render(); papeles(o); toast('Factura ' + o.inv.num + ' preparada');
+}
+function docText(kind, o){
+  const c = cli(o.c), t = tot(o), fn = S.farmer.n || 'Titular', pu = S.farmer.pueblo || '', hoy = fmtD(isoDays(0));
+  const lineas = o.items.map(i => `  ${name(prod(i.p))}: ${num(i.kg)} kg × ${eur(i.pr)}/kg = ${eur(r2(i.kg * i.pr))}`).join('\n');
+  const pago = `Forma de pago: ${o.pay.m || 'transferencia'}${S.set.iban ? '\nIBAN: ' + S.set.iban : ''}${dueOf(o) ? '\nFecha de pago: ' + fmtD(dueOf(o)) : ''}`;
+  if (kind === 'factura') return `FACTURA ${o.inv.num}\n(VERSIÓN PARA ENSEÑAR: NO VÁLIDA COMO FACTURA)\n\nFecha de expedición: ${fmtD(o.inv.date)}\nFecha de la operación: ${fmtD(o.delivered || o.inv.date)}\n\nEmisor: ${fn}\nNIF: ${S.set.nif}\nDomicilio: ${S.set.dir}\n\nCliente: ${c.n}\nNIF: ${c.nif}\nDomicilio: ${c.dir}\n\n${lineas}\n\nBase imponible: ${eur(t.base)}\nIVA 4 %: ${eur(t.iva)}\nTotal: ${eur(t.total)}\n\n${pago}`;
+  if (kind === 'recibo') return `RECIBO DE COMPENSACIÓN · RÉGIMEN ESPECIAL DE LA AGRICULTURA, GANADERÍA Y PESCA\n\nN.º ${o.id} · Fecha: ${hoy}\nExpedidor (comprador): ${c.n}${c.z ? ', ' + c.z : ''} · NIF ${c.nif || 'del comprador'}\nTitular de la explotación: ${fn}${pu ? ', ' + pu : ''} · NIF ${S.set.nif || 'del titular'}\nEl titular está acogido al régimen especial de la agricultura, ganadería y pesca.\n\nEntrega:\n${lineas}\n\nImporte de la entrega: ${eur(t.base)}\nCompensación (12 %): ${eur(t.comp)}\nTotal: ${eur(t.total)}\n\nFirma del titular:`;
+  if (kind === 'justificante') return `JUSTIFICANTE DE VENTA\n\nN.º ${o.id} · Fecha: ${hoy}\nVende: ${fn}${pu ? ', ' + pu : ''}\nCompra: ${c.n}\n\n${lineas}\n\nTotal: ${eur(t.total)} (venta directa del agricultor, sin IVA)\n${pago}`;
+  if (kind === 'dat') return `DOCUMENTO DE ACOMPAÑAMIENTO AL TRANSPORTE\n\nFecha: ${hoy}\nOrigen: ${S.fincas[0].n}${pu ? ', ' + pu : ''} (Málaga) · registro de la explotación del titular\nTitular: ${fn}\nDestino: ${c.n}${c.z ? ', ' + c.z : ''}\nProducto y cantidad:\n${o.items.map(i => `  ${name(prod(i.p))}: ${num(i.kg)} kg`).join('\n')}\nTransporte: ${ENTREGAS[o.e] || ''}`;
+  return `CONTRATO ALIMENTARIO (modelo para revisar con tu asesor)\n\nVendedor: ${fn}, productor${pu ? ' de ' + pu : ''}${S.set.nif ? ' · NIF ' + S.set.nif : ''}\nComprador: ${c.n}${c.nif ? ' · NIF ' + c.nif : ''}\nProducto: fruta subtropical, según pedidos\nPrecio: el de cada pedido, nunca inferior al coste efectivo de producción del vendedor\nPago: como máximo a 30 días desde la entrega (producto perecedero)\nDuración: campaña en curso\nFecha: ${hoy}\n\nFirmas:`;
+}
 function papeles(o){
-  const c = cli(o.c), t = tot(o), fecha = new Date().toLocaleDateString('es-ES');
+  const c = cli(o.c), gen = (o.reg || S.set.regimen) === 'general';
   const acum = S.orders.filter(x => x.c === o.c && !['rechazado','nuevo'].includes(x.st)).reduce((a, x) => a + tot(x).total, 0) + (S.prev[o.c] || 0);
-  const fn = S.farmer.n || 'Titular', pu = S.farmer.pueblo || '';
-  const lineas = o.items.map(i => `  ${name(prod(i.p))}: ${num(i.kg)} kg a ${eur(i.pr)}/kg = ${eur(i.kg * i.pr)}`).join('\n');
   const docs = [];
-  if (c.t === 'neg') docs.push(['Recibo de compensación agraria (12 %)', 'Lo emite el comprador y lo firmas tú. Jarquía lo deja relleno.', `RECIBO DE COMPENSACIÓN · RÉGIMEN ESPECIAL DE LA AGRICULTURA, GANADERÍA Y PESCA\n\nN.º ${o.id} · Fecha: ${fecha}\nExpedidor (comprador): ${c.n}${c.z ? ', ' + c.z : ''} · NIF del comprador\nTitular de la explotación: ${fn}${pu ? ', ' + pu : ''} · NIF del titular\nEl titular está acogido al régimen especial de la agricultura, ganadería y pesca.\n\nEntrega:\n${lineas}\n\nImporte de la entrega: ${eur(t.base)}\nCompensación (12 %): ${eur(t.comp)}\nTotal: ${eur(t.total)}\n\nFirma del titular:`]);
-  docs.push(['Documento de acompañamiento al transporte', 'Para que la fruta viaje con su origen acreditado.', `DOCUMENTO DE ACOMPAÑAMIENTO AL TRANSPORTE\n\nFecha: ${fecha}\nOrigen: ${S.fincas[0].n}${pu ? ', ' + pu : ''} (Málaga) · registro de la explotación del titular\nTitular: ${fn}\nDestino: ${c.n}${c.z ? ', ' + c.z : ''}\nProducto y cantidad:\n${o.items.map(i => `  ${name(prod(i.p))}: ${num(i.kg)} kg`).join('\n')}\nTransporte: ${ENTREGAS[o.e] || ''}`]);
-  if (acum >= 1000) docs.push(['Contrato alimentario', `Con este cliente llevas ${eur(acum)} esta campaña: la ley de la cadena pide contrato por escrito antes de entregar.`, `CONTRATO ALIMENTARIO (modelo para revisar con tu asesor)\n\nVendedor: ${fn}, productor${pu ? ' de ' + pu : ''}\nComprador: ${c.n}\nProducto: fruta subtropical, según pedidos\nPrecio: el de cada pedido, nunca inferior al coste efectivo de producción del vendedor\nForma y plazo de pago: transferencia a 30 días como máximo\nDuración: campaña en curso\nFecha: ${fecha}\n\nFirmas:`]);
-  openSheet(`<h2>Papeles del pedido ${o.id}</h2><p class="muted">${esc(c.n)}</p>` + docs.map((d, i) => `<div class="card"><h3 class="h3">${d[0]}</h3><p class="muted">${esc(d[1])}</p><details><summary>Ver el documento</summary><div class="paper" id="doc-${i}">${esc(d[2])}</div><button class="btn alt small" type="button" data-copy="doc-${i}">Copiar texto</button></details></div>`).join('') + `<button class="btn wide" type="button" data-close="1">Cerrar</button><p class="muted">Modelos de ejemplo: revísalos con tu asesor antes de usarlos.</p>`, 'Papeles');
+  if (gen) docs.push(o.inv ? ['factura', 'Factura ' + o.inv.num, 'Con IVA del 4 % de la fruta fresca. Mándasela a tu cliente y entra en el paquete de tu gestor.'] : ['emitir', 'Factura', 'Todavía sin hacer. Se numera sola, en orden, y el número ya no cambia.']);
+  else if (c.t === 'neg') docs.push(['recibo', 'Recibo de compensación agraria (12 %)', 'En el régimen agrario no haces factura: el comprador emite este recibo y tú lo firmas. Jarquía lo deja relleno.']);
+  else docs.push(['justificante', 'Justificante de venta', 'En el régimen agrario la venta a particulares no lleva factura. Si el cliente quiere un papel, este le sirve.']);
+  docs.push(['dat', 'Documento de acompañamiento al transporte', 'Para que la fruta viaje con su origen acreditado.']);
+  if (acum >= 1000) docs.push(['contrato', 'Contrato alimentario', `Con este cliente llevas ${eur(acum)} esta campaña: la ley de la cadena pide contrato por escrito antes de entregar.`]);
+  const card = ([k, title, note], i) => {
+    if (k === 'emitir') { const miss = invoiceMissing(c); return `<div class="card"><h3 class="h3">${title}</h3><p class="muted">${note}</p>${miss.length ? `<p class="warn">Para hacerla falta ${esc(miss.join(', '))}. Tus datos van en Más → Facturación; los del cliente, en Más → Clientes.</p>` : `<button class="btn y wide" type="button" data-emit="${o.id}">Hacer la factura</button>`}</div>`; }
+    const txt = docText(k, o), subj = title + ' · ' + (S.farmer.n || 'Jarquía');
+    const wa = c.tel ? `<a class="btn alt small" href="${esc(waLink(txt, c.tel))}" target="_blank" rel="noopener noreferrer">Mandar por WhatsApp</a>` : '';
+    const mail = c.email ? `<a class="btn alt small" href="${esc('mailto:' + encodeURIComponent(c.email) + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(txt))}">Mandar por email</a>` : '';
+    return `<div class="card"><h3 class="h3">${esc(title)}</h3><p class="muted">${esc(note)}</p><details><summary>Ver el documento</summary>${k === 'factura' ? '<p class="draft">Versión para enseñar: no es una factura válida. En la versión real la emitirá un programa de facturación que cumpla Verifactu.</p>' : ''}<div class="paper" id="doc-${i}">${esc(txt)}</div></details><div class="btns">${wa}${mail}<button class="btn alt small" type="button" data-copy="doc-${i}">Copiar texto</button></div>${!c.tel && !c.email ? '<p class="muted">Pon el teléfono o el email del cliente en Más → Clientes para mandárselo desde aquí.</p>' : ''}</div>`;
+  };
+  openSheet(`<h2>Papeles del pedido ${o.id}</h2><p class="muted">${esc(c.n)}</p>` + docs.map(card).join('') + `<button class="btn wide" type="button" data-close="1">Cerrar</button><p class="muted">Modelos para revisar con tu gestor antes de usarlos de verdad.</p>`, 'Papeles');
+}
+function paySheet(o){
+  const pend = pendingOf(o), m0 = o.pay.m || 'Transferencia';
+  openSheet(`<h2>Apuntar cobro</h2><p class="muted">${esc(cli(o.c).n)} · falta por cobrar ${eur(pend)}</p>
+  <label for="payAmt">Cuánto has cobrado (€)</label><input type="number" id="payAmt" min="0.01" step="0.01" inputmode="decimal" value="${pend}">
+  <label>Cómo</label><div class="chips">${PAGOS.map(m => `<button class="chip" type="button" data-pm="${m}" aria-pressed="${m === m0}">${m}</button>`).join('')}</div>
+  <label for="payDate">Cuándo</label><input type="date" id="payDate" value="${isoDays(0)}" max="${isoDays(0)}">
+  <p class="muted">Si es una transferencia, apúntalo cuando la veas en tu banco.</p>
+  <div class="btns"><button class="btn y" type="button" id="savePay" data-id="${o.id}">Guardar el cobro</button><button class="btn alt" type="button" data-close="1">Cancelar</button></div>`, 'Apuntar cobro');
+}
+
+/* ---------- para el gestor ---------- */
+let gestorPeriod = 'tri';
+function periodRange(k){
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth(), q = Math.floor(m / 3);
+  const iso = (yy, mm, dd) => new Date(Date.UTC(yy, mm, dd)).toISOString().slice(0, 10);
+  if (k === 'mes') return [iso(y, m, 1), iso(y, m + 1, 0), 'este mes'];
+  if (k === 'mesant') return [iso(y, m - 1, 1), iso(y, m, 0), 'el mes pasado'];
+  if (k === 'triant') return [iso(y, q * 3 - 3, 1), iso(y, q * 3, 0), 'el trimestre pasado'];
+  return [iso(y, q * 3, 1), iso(y, q * 3 + 3, 0), 'este trimestre'];
+}
+function gestorRows(){ const [a, b] = periodRange(gestorPeriod); return S.orders.filter(o => o.st === 'entregado' && o.delivered >= a && o.delivered <= b); }
+function gestorSum(rows){ return rows.reduce((s, o) => { const t = tot(o); s.base += t.base; s.comp += t.comp; s.iva += t.iva; s.total += t.total; s.cob += paidOf(o); return s; }, {base:0, comp:0, iva:0, total:0, cob:0}); }
+function gestorCSV(rows){
+  const n2 = x => String(r2(x).toFixed(2)).replace('.', ',');
+  const q = v => { const t = String(v == null ? '' : v); return /[;"\n]/.test(t) || /^[=+\-@]/.test(t) ? '"' + t.replace(/^([=+\-@])/, "'$1").replace(/"/g, '""') + '"' : t; };
+  const head = ['Fecha entrega','Documento','Cliente','NIF cliente','Tipo','Kg','Base','IVA 4%','Compensacion 12%','Total','Forma de pago','Fecha de pago','Cobrado','Fecha cobro'];
+  const lines = rows.map(o => { const c = cli(o.c), t = tot(o), last = (o.pay.paid || [])[o.pay.paid.length - 1];
+    return [o.delivered, o.inv ? 'Factura ' + o.inv.num : ((o.reg || S.set.regimen) === 'general' ? 'Sin factura' : (c.t === 'neg' ? 'Recibo ' + o.id : 'Justificante ' + o.id)), c.n, c.nif, c.t === 'neg' ? 'Negocio' : 'Particular', n2(t.kg), n2(t.base), n2(t.iva), n2(t.comp), n2(t.total), o.pay.m || '', dueOf(o), n2(paidOf(o)), last ? last.date : ''].map(q).join(';'); });
+  return '﻿' + [head.join(';'), ...lines].join('\r\n');
+}
+async function shareFile(txt, fname, type, okMsg){
+  try { const file = new File([txt], fname, {type}); if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], title:fname}); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type})); a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast(okMsg); } catch (e) { toast('No se ha podido guardar el archivo'); }
+}
+
+/* ---------- ver mejor ---------- */
+function applyView(){ const r = document.documentElement; r.style.setProperty('--fs', {n:'100%', l:'118.75%', xl:'137.5%'}[S.set.fs] || '100%'); r.classList.toggle('fs-l', S.set.fs === 'l'); r.classList.toggle('fs-xl', S.set.fs === 'xl'); r.classList.toggle('hc', !!S.set.hc); }
+function readAloud(){
+  const sy = window.speechSynthesis; if (!sy) return;
+  if (sy.speaking) { sy.cancel(); return; }
+  const src = !$('sheet').hidden ? $('panel') : view;
+  const txt = src.innerText.replace(/[−+]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 2000); if (!txt) return;
+  const u = new SpeechSynthesisUtterance(txt); u.lang = 'es-ES'; u.rate = 0.95;
+  const v = sy.getVoices().find(x => /^es(-|_)ES/i.test(x.lang)) || sy.getVoices().find(x => /^es/i.test(x.lang)); if (v) u.voice = v;
+  sy.speak(u);
 }
 
 /* ---------- formularios ---------- */
-function addClientSheet(){
-  openSheet(`<h2>Nuevo cliente</h2><label for="cn" class="first">Nombre</label><input type="text" id="cn" maxlength="60" autocomplete="off">
-  <label>Tipo</label><div class="chips"><button class="chip" type="button" data-ctype="part" aria-pressed="true">Particular</button><button class="chip" type="button" data-ctype="neg" aria-pressed="false">Negocio</button></div>
-  <label for="cz">Pueblo o zona</label><input type="text" id="cz" maxlength="40">
-  <label for="ct">Teléfono para WhatsApp (opcional)</label><input type="tel" id="ct" maxlength="16" inputmode="tel" autocomplete="off">
-  <p class="muted">Se guarda solo en este móvil. Pídele permiso a tu cliente para guardar su teléfono.</p>
-  <div class="btns"><button class="btn" type="button" id="saveCli">Guardar</button><button class="btn alt" type="button" data-close="1">Cancelar</button></div>`, 'Nuevo cliente');
+function addClientSheet(id){
+  const c = id ? S.clients.find(x => x.id === id) : null; const v = k => esc(c ? c[k] || '' : '');
+  const tp = c ? c.t : 'part';
+  openSheet(`<h2>${c ? 'Editar cliente' : 'Nuevo cliente'}</h2><label for="cn" class="first">Nombre</label><input type="text" id="cn" maxlength="60" autocomplete="off" value="${v('n')}">
+  <label>Tipo</label><div class="chips"><button class="chip" type="button" data-ctype="part" aria-pressed="${tp === 'part'}">Particular</button><button class="chip" type="button" data-ctype="neg" aria-pressed="${tp === 'neg'}">Negocio</button></div>
+  <label for="cz">Pueblo o zona</label><input type="text" id="cz" maxlength="40" value="${v('z')}">
+  <label for="ct">Teléfono para WhatsApp (opcional)</label><input type="tel" id="ct" maxlength="16" inputmode="tel" autocomplete="off" value="${v('tel')}">
+  <label for="ce">Email (opcional, para mandarle facturas)</label><input type="email" id="ce" maxlength="80" inputmode="email" autocomplete="off" value="${v('email')}">
+  <label for="cnif">NIF (solo si quiere factura)</label><input type="text" id="cnif" maxlength="12" autocomplete="off" autocapitalize="characters" value="${v('nif')}">
+  <label for="cdir">Dirección fiscal (solo si quiere factura)</label><input type="text" id="cdir" maxlength="120" autocomplete="off" value="${v('dir')}">
+  <p class="muted">Se guarda solo en este móvil. Pídele permiso a tu cliente para guardar sus datos.</p>
+  <div class="btns"><button class="btn" type="button" id="saveCli" data-id="${c ? esc(c.id) : ''}">Guardar</button><button class="btn alt" type="button" data-close="1">Cancelar</button></div>`, c ? 'Editar cliente' : 'Nuevo cliente');
 }
 function newOrderSheet(){
   if (!S.clients.length) { toast('Añade antes un cliente en Más'); return; }
@@ -310,7 +541,7 @@ function newOrderSheet(){
   <div class="btns"><button class="btn" type="button" id="saveOrder">Guardar como nuevo</button><button class="btn alt" type="button" data-close="1">Cancelar</button></div>`, 'Apuntar un pedido');
 }
 function welcome(){
-  openSheet(`<div class="welcome"><img src="icons/icon-192.png" alt="" width="96" height="96"><h2>Bienvenido a Jarquía</h2><p>Apunta tu cosecha, vende a tus propios clientes y ten los papeles hechos.</p></div>
+  openSheet(`<div class="welcome"><img class="scene photo" src="fotos/bienvenida-aguacate-mar.jpg" alt="Aguacate en el árbol, con bancales y el mar al fondo" width="960" height="450"><h2>Te damos la bienvenida a Jarquía</h2><ol class="steps"><li><span class="tile">${mic(26)}</span>Apunta lo que coges, hablando</li><li><span class="tile">${ai('vender')}</span>Ofrécelo a tus clientes por WhatsApp</li><li><span class="tile">${ai('euro')}</span>Cobra y ten los papeles hechos</li></ol></div>
   <label for="wn">Tu nombre</label><input type="text" id="wn" maxlength="40" autocomplete="given-name">
   <label for="wp">Pueblo</label><input type="text" id="wp" maxlength="40">
   <div class="stackbtns"><button class="btn y" type="button" id="startBlank">Empezar con mi finca</button><button class="btn alt" type="button" id="startSample">Ver la finca de ejemplo</button></div>
@@ -330,15 +561,27 @@ async function exportData(){
 function importData(file){
   if (!file || file.size > 2000000) { toast('Ese archivo no es una copia de Jarquía'); return; }
   const fr = new FileReader();
-  fr.onload = () => { try { const d = JSON.parse(fr.result); if (!valid(d)) throw new Error('no'); d.clients = d.clients.slice(0, 2000).map(c => ({id:clean(c.id, 40), n:clean(c.n, 60), t:c.t === 'neg' ? 'neg' : 'part', z:clean(c.z, 40), tel:clean(c.tel, 16)})); d.farmer = {n:clean(d.farmer.n, 40), pueblo:clean(d.farmer.pueblo, 40)}; d.fincas = d.fincas.slice(0, 10).map((f, i) => ({id:clean(f.id, 20) || 'f' + (i + 1), n:clean(f.n, 40), al:Array.isArray(f.al) ? f.al.map(a => norm(clean(a, 20))) : []})); Object.keys(d.stock).forEach(k => { if (!prod(k)) delete d.stock[k]; else d.stock[k] = Math.max(0, Number(d.stock[k]) || 0); }); d.orders = d.orders.filter(o => Array.isArray(o.items)).map(o => ({...o, items:o.items.filter(i => prod(i.p)).map(i => ({p:i.p, kg:Math.max(0, Number(i.kg) || 0), pr:Math.max(0, Number(i.pr) || 0)}))})); S = {...blank(), ...d}; save(); render(); toast('Copia recuperada'); } catch (e) { toast('Ese archivo no es una copia de Jarquía'); } };
+  fr.onload = () => { try { const d = JSON.parse(fr.result); if (!valid(d)) throw new Error('no'); d.clients = d.clients.slice(0, 2000).map(c => ({id:clean(c.id, 40), n:clean(c.n, 60), t:c.t === 'neg' ? 'neg' : 'part', z:clean(c.z, 40), tel:clean(c.tel, 16), email:clean(c.email, 80), nif:clean(c.nif, 12), dir:clean(c.dir, 120)})); d.farmer = {n:clean(d.farmer.n, 40), pueblo:clean(d.farmer.pueblo, 40), ...(okFoto(d.farmer.foto) ? {foto:d.farmer.foto} : {})}; d.fincas = d.fincas.slice(0, 10).map((f, i) => ({id:clean(f.id, 20) || 'f' + (i + 1), n:clean(f.n, 40), al:Array.isArray(f.al) ? f.al.map(a => norm(clean(a, 20))) : []})); Object.keys(d.stock).forEach(k => { if (!prod(k)) delete d.stock[k]; else d.stock[k] = Math.max(0, Number(d.stock[k]) || 0); }); d.orders = d.orders.filter(o => Array.isArray(o.items)).map((o, n) => ({...o, id:Number.isSafeInteger(Number(o.id)) && Number(o.id) > 0 ? Number(o.id) : Date.now() + n, items:o.items.filter(i => prod(i.p)).map(i => ({p:i.p, kg:Math.max(0, Number(i.kg) || 0), pr:Math.max(0, Number(i.pr) || 0)}))})); S = upgrade({...blank(), ...d}); save(); render(); toast('Copia recuperada'); } catch (e) { toast('Ese archivo no es una copia de Jarquía'); } };
   fr.readAsText(file);
+}
+
+/* ---------- foto de la finca: se reduce en el propio móvil y no sale de él ---------- */
+const okFoto = f => typeof f === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f) && f.length < 600000;
+function setFoto(file){
+  if (!file || !/^image\//.test(file.type)) { if (file) toast('Elige una foto'); return; }
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => { const w = Math.min(960, img.naturalWidth), h = Math.round(img.naturalHeight * w / img.naturalWidth); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
+    let q = .75, d = c.toDataURL('image/jpeg', q); while (d.length > 590000 && q > .35) { q -= .1; d = c.toDataURL('image/jpeg', q); }
+    if (!okFoto(d)) { toast('No se ha podido usar esa foto'); return; } S.farmer.foto = d; save(); render(); toast('Foto guardada'); };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('No se ha podido abrir esa foto'); };
+  img.src = url;
 }
 
 /* ---------- comprador (vista previa) ---------- */
 function buyerTotal(){
   const sel = $('quien'); if (!sel) return;
   const c = cli(sel.value), t = c.t === 'neg' ? 'neg' : 'part'; let base = 0;
-  P.forEach(p => { const pr = view.querySelector(`[data-pr="${p.id}"]`); if (pr) pr.textContent = `${eur(price(p, t))}/kg · caja de ${p.caja} kg`; const q = $('q-' + p.id); if (q) base += Number(q.textContent) * p.caja * price(p, t); });
+  P.forEach(p => { const pr = view.querySelector(`[data-pr="${p.id}"]`); if (pr) pr.innerHTML = `<b class="sticker">${eur(price(p, t) * p.caja)}</b><span class="per">caja de ${p.caja} kg<br>${eur(price(p, t))}/kg</span>`; const q = $('q-' + p.id); if (q) base += Number(q.textContent) * p.caja * price(p, t); });
   const comp = t === 'neg' ? Math.round(base * 12) / 100 : 0;
   $('totBuyer').textContent = eur(base + comp); $('totNote').textContent = comp ? `Incluye ${eur(comp)} de compensación agraria (12 %)` : 'Sin IVA: venta directa del agricultor';
 }
@@ -347,7 +590,7 @@ function buyerTotal(){
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const ds = b.dataset;
-  if (ds.go) { location.hash = ds.go; return; }
+  if (ds.go) { if (ds.open) { openSec.add('o-' + ds.open); focusOrd = ds.open; } if (location.hash === '#' + ds.go) render(); else location.hash = ds.go; return; }
   if (ds.close) { closeSheet(); if (ds.focus && $(ds.focus)) $(ds.focus).focus(); return; }
   switch (b.id) {
     case 'micBtn': listen(); return;
@@ -357,28 +600,41 @@ document.addEventListener('click', e => {
     case 'pickBtn': draft = {heard:'', mode:'pick', opts:[], p:null, n:1, unit:'cajas', finca:S.fincas[0].id, fruit:null}; sheetDraft(); return;
     case 'okDraft': { const p = prod(draft.p), kg = draft.unit === 'cajas' ? draft.n * p.caja : draft.n; const entry = {id:Date.now(), p:p.id, kg, finca:draft.finca, h:new Date().toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'})};
       S.stock[p.id] += kg; S.log.unshift(entry); S.log = S.log.slice(0, 200); save(); closeSheet(); if (route() === 'cosecha') { render(); } const t = $('txt'); if (t) t.value = '';
+      try { if (navigator.vibrate) navigator.vibrate(30); } catch (err) {}
       toast(`Apuntado: ${num(kg)} kg de ${name(p)}`, () => { S.stock[p.id] = Math.max(0, S.stock[p.id] - kg); S.log = S.log.filter(l => l.id !== entry.id); save(); render(); }); return; }
     case 'toastUndo': if (undoFn) undoFn(); undoFn = null; $('toast').hidden = true; return;
     case 'sendBtn': { const av = P.filter(p => S.offer[p.id] && S.stock[p.id] > 0); if (!av.length) { toast('Elige al menos una fruta para ofrecer'); return; }
-      const msg = `Buenas, soy ${S.farmer.n || 'tu agricultor'}${S.farmer.pueblo ? ', de ' + S.farmer.pueblo : ''}. Esta semana tengo:\n${av.map(p => `· ${name(p)}: ${eur(price(p, 'part'))}/kg particular, ${eur(price(p, 'neg'))}/kg negocio (caja de ${p.caja} kg)`).join('\n')}\n\nDime qué quieres y cuántas cajas. Pedidos hasta ${$('cierre').value}.\nEntrega: ${ENTREGAS.filter((x, i) => S.ent[i]).join(', ').toLowerCase()}.`;
+      const msg = offerMsg();
       openSheet(`<h2>Mensaje para tus clientes</h2><div class="paper" id="msg">${esc(msg)}</div><div class="stackbtns"><a class="btn y" href="${esc(waLink(msg))}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a><button class="btn alt" type="button" data-copy="msg">Copiar mensaje</button></div><p class="muted">WhatsApp se abre con el mensaje escrito y eliges a quién mandarlo. En la versión con cuentas llevará un enlace para pedir con un toque.</p><button class="btn alt wide" type="button" data-close="1">Cerrar</button>`, 'Mensaje para tus clientes'); return; }
     case 'orderBtn': { const c = cli($('quien').value); const items = P.filter(p => $('q-' + p.id) && Number($('q-' + p.id).textContent) > 0).map(p => ({p:p.id, kg:Number($('q-' + p.id).textContent) * p.caja, pr:price(p, c.t === 'neg' ? 'neg' : 'part')}));
       if (!items.length) { toast('Añade al menos una caja'); return; }
-      S.orders.unshift({id:S.nextId++, c:c.id, items, st:'nuevo', e:Number($('ent').value || 0), d:today()}); save(); toast('Pedido recibido'); location.hash = 'pedidos'; return; }
+      S.orders.unshift({id:S.nextId++, c:c.id, items, st:'nuevo', pay:{st:'pendiente', paid:[], m:''}, e:Number($('ent').value || 0), d:today()}); save(); toast('Pedido recibido'); location.hash = 'pedidos'; return; }
     case 'newOrder': newOrderSheet(); return;
+    case 'fotoBtn': $('fotoFile').click(); return;
+    case 'fotoDel': delete S.farmer.foto; save(); render(); toast('Foto quitada'); return;
+    case 'savePay': { const o = S.orders.find(x => x.id === Number(ds.id)); if (!o) return; const pend = pendingOf(o); const amt = r2(parseFloat(String($('payAmt').value).replace(',', '.')) || 0);
+      if (amt <= 0 || amt > pend + 0.005) { toast(`El importe tiene que estar entre 0,01 € y ${eur(pend)}`); $('payAmt').focus(); return; }
+      const m = ($('panel').querySelector('[data-pm][aria-pressed=true]') || {}).dataset; const date = /^\d{4}-\d{2}-\d{2}$/.test($('payDate').value) && $('payDate').value <= isoDays(0) ? $('payDate').value : isoDays(0);
+      const before = JSON.parse(JSON.stringify(o.pay)); o.pay.paid.push({amt, date, m:(m && m.pm) || 'Transferencia'}); o.pay.m = (m && m.pm) || o.pay.m; o.pay.st = paidOf(o) >= tot(o).total - 0.005 ? 'cobrado' : 'pendiente';
+      save(); closeSheet(); render(); toast(o.pay.st === 'cobrado' ? 'Cobrado del todo' : `Cobro parcial apuntado: faltan ${eur(pendingOf(o))}`, () => { o.pay = before; save(); render(); }); return; }
+    case 'csvBtn': { const rows = gestorRows(); if (!rows.length) { toast('No hay ventas entregadas en ese periodo'); return; } const [a, bb] = periodRange(gestorPeriod); shareFile(gestorCSV(rows), `jarquia-ventas-${a}-a-${bb}.csv`, 'text/csv', 'Archivo descargado. Mándaselo a tu gestor.'); return; }
+    case 'readBtn': readAloud(); return;
     case 'saveOrder': { const p = $('op').value, kg = Math.max(1, Math.min(99999, Math.round(Number($('ok').value) || 0))), c = cli($('oc').value); if (!prod(p)) return;
-      S.orders.unshift({id:S.nextId++, c:c.id, items:[{p, kg, pr:price(prod(p), c.t === 'neg' ? 'neg' : 'part')}], st:'nuevo', e:0, d:today()}); save(); closeSheet(); render(); toast('Pedido apuntado'); return; }
-    case 'addCli': addClientSheet(); return;
+      S.orders.unshift({id:S.nextId++, c:c.id, items:[{p, kg, pr:price(prod(p), c.t === 'neg' ? 'neg' : 'part')}], st:'nuevo', pay:{st:'pendiente', paid:[], m:''}, e:0, d:today()}); save(); closeSheet(); render(); toast('Pedido apuntado'); return; }
+    case 'addCli': addClientSheet(''); return;
     case 'saveCli': { const n = clean($('cn').value, 60); if (!n) { $('cn').focus(); return; } const t = $('panel').querySelector('[data-ctype][aria-pressed=true]').dataset.ctype;
-      S.clients.push({id:'c' + Date.now(), n, t, z:clean($('cz').value, 40), tel:clean($('ct').value, 16).replace(/[^\d+ ]/g, '')}); save(); closeSheet(); render(); toast('Cliente guardado'); return; }
+      const em = clean($('ce').value, 80); if (em && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(em)) { toast('Ese email no parece correcto'); $('ce').focus(); return; }
+      const data = {n, t, z:clean($('cz').value, 40), tel:clean($('ct').value, 16).replace(/[^\d+ ]/g, ''), email:em, nif:clean($('cnif').value, 12).toUpperCase().replace(/[^0-9A-Z]/g, ''), dir:clean($('cdir').value, 120)};
+      const ex = ds.id && S.clients.find(x => x.id === ds.id); if (ex) Object.assign(ex, data); else S.clients.push({id:'c' + Date.now(), ...data});
+      save(); closeSheet(); render(); toast('Cliente guardado'); return; }
     case 'exportBtn': exportData(); return;
     case 'importBtn': $('importFile').click(); return;
     case 'sampleBtn': openSheet(`<h2>¿Cargar la finca de ejemplo?</h2><p>Se sustituyen tus datos de este móvil por los de ejemplo. Haz antes una copia si quieres conservarlos.</p><div class="btns"><button class="btn" type="button" id="sampleYes">Sí, cargar</button><button class="btn alt" type="button" data-close="1">Cancelar</button></div>`, 'Cargar ejemplo'); return;
-    case 'sampleYes': S = sample(); save(); closeSheet(); location.hash = 'inicio'; render(); toast('Finca de ejemplo cargada'); return;
+    case 'sampleYes': S = upgrade(sample()); save(); closeSheet(); location.hash = 'inicio'; render(); toast('Finca de ejemplo cargada'); return;
     case 'wipeBtn': openSheet(`<h2>¿Borrar todos tus datos?</h2><p>Se borra de este móvil todo lo apuntado: cosecha, clientes y pedidos. No se puede deshacer.</p><div class="btns"><button class="btn danger" type="button" id="wipeYes">Sí, borrar todo</button><button class="btn alt" type="button" data-close="1">Cancelar</button></div>`, 'Borrar datos'); return;
-    case 'wipeYes': try { localStorage.removeItem(KEY); } catch (err) {} S = blank(); closeSheet(); location.hash = 'inicio'; render(); welcome(); return;
-    case 'startBlank': S = blank(clean($('wn').value, 40), clean($('wp').value, 40)); save(); closeSheet(); render(); return;
-    case 'startSample': S = sample(); save(); closeSheet(); render(); return;
+    case 'wipeYes': try { localStorage.removeItem(KEY); } catch (err) {} S = upgrade(blank()); closeSheet(); location.hash = 'inicio'; render(); welcome(); return;
+    case 'startBlank': S = upgrade(blank(clean($('wn').value, 40), clean($('wp').value, 40))); save(); closeSheet(); render(); return;
+    case 'startSample': S = upgrade(sample()); save(); closeSheet(); render(); return;
   }
   if (ds.opt) { if (ds.opt === 'none') { draft.mode = 'none'; draft.opts = []; } else { draft.p = ds.opt; draft.mode = 'ok'; } sheetDraft(); return; }
   if (ds.fruit) { draft.fruit = ds.fruit; const vs = P.filter(x => x.k === draft.fruit); draft.p = vs.length === 1 ? vs[0].id : null; sheetDraft(); return; }
@@ -388,38 +644,59 @@ document.addEventListener('click', e => {
   if (ds.unit) { draft.unit = ds.unit; sheetDraft(); return; }
   if (ds.finca) { draft.finca = ds.finca; sheetDraft(); return; }
   if (ds.ctype) { $('panel').querySelectorAll('[data-ctype]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); return; }
-  if (ds.delcli) { const c = cli(ds.delcli), idx = S.clients.findIndex(x => x.id === ds.delcli); if (idx < 0) return; const removed = S.clients.splice(idx, 1)[0]; save(); render(); toast(`Borrado: ${c.n}`, () => { S.clients.splice(idx, 0, removed); save(); render(); }); return; }
+  if (ds.editcli) { const c = S.clients.find(x => x.id === ds.editcli); if (!c) return; addClientSheet(c.id); $('panel').insertAdjacentHTML('beforeend', `<button class="btn danger wide mt" type="button" data-delcli="${esc(c.id)}">Borrar este cliente</button>`); return; }
+  if (ds.delcli) { closeSheet(); const c = cli(ds.delcli), idx = S.clients.findIndex(x => x.id === ds.delcli); if (idx < 0) return; const removed = S.clients.splice(idx, 1)[0]; save(); render(); toast(`Borrado: ${c.n}`, () => { S.clients.splice(idx, 0, removed); save(); render(); }); return; }
   if (ds.act) {
     const o = S.orders.find(x => x.id === Number(ds.id)); if (!o) return; const a = ds.act, prev = o.st;
     if (a === 'papeles') { papeles(o); return; }
     if (a === 'aceptar') { const falta = o.items.find(i => (S.stock[i.p] || 0) < i.kg); if (falta) { toast(`No tienes bastante ${name(prod(falta.p))}`); return; }
-      o.items.forEach(i => { S.stock[i.p] -= i.kg; }); o.st = 'aceptado'; save(); render(); toast('Pedido aceptado', () => { o.items.forEach(i => { S.stock[i.p] += i.kg; }); o.st = prev; save(); render(); }); return; }
-    const next = {rechazar:'rechazado', entregar:'entregado', cobrar:'cobrado'}[a]; if (!next) return; o.st = next; save(); render();
-    toast({rechazado:'Pedido no aceptado', entregado:'Marcado como entregado', cobrado:'Cobrado'}[next], () => { o.st = prev; save(); render(); }); return;
+      o.items.forEach(i => { S.stock[i.p] -= i.kg; }); o.st = 'aceptado'; o.reg = S.set.regimen; save(); render(); toast('Pedido aceptado', () => { o.items.forEach(i => { S.stock[i.p] += i.kg; }); o.st = prev; delete o.reg; save(); render(); }); return; }
+    if (a === 'cobrar') { paySheet(o); return; }
+    if (a === 'avisado') { openSheet(`<h2>¿Cómo dice que te ha pagado?</h2><p class="muted">Queda apuntado como «dice que ha pagado» hasta que lo veas en tu banco o en tu mano.</p><div class="chips">${PAGOS.map(m => `<button class="chip" type="button" data-avisado="${m}" data-id="${o.id}">${m}</button>`).join('')}</div><button class="btn alt wide" type="button" data-close="1">Cancelar</button>`, 'Aviso de pago'); return; }
+    if (a === 'descobrar') { const before = JSON.parse(JSON.stringify(o.pay)); o.pay = {st:'pendiente', paid:[], m:''}; save(); render(); toast('Cobro deshecho', () => { o.pay = before; save(); render(); }); return; }
+    if (a === 'rechazar') { o.st = 'rechazado'; save(); render(); toast('Pedido no aceptado', () => { o.st = prev; save(); render(); }); return; }
+    if (a === 'entregar') { const pd = o.delivered; o.st = 'entregado'; o.delivered = isoDays(0); save(); render(); toast('Marcado como entregado', () => { o.st = prev; o.delivered = pd; save(); render(); }); return; }
+    return;
   }
+  if (ds.avisado) { const o = S.orders.find(x => x.id === Number(ds.id)); if (!o) return; o.pay.st = 'avisado'; o.pay.m = ds.avisado; save(); closeSheet(); render(); toast('Apuntado: dice que ha pagado'); return; }
+  if (ds.pm) { $('panel').querySelectorAll('[data-pm]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); return; }
+  if (ds.emit) { const o = S.orders.find(x => x.id === Number(ds.emit)); if (o) emitInvoice(o); return; }
+  if (ds.fsz) { S.set.fs = ds.fsz; save(); applyView(); render(); return; }
+  if (ds.reg) { S.set.regimen = ds.reg; save(); render(); return; }
+  if (ds.period) { gestorPeriod = ds.period; render(); const g = $('sec-gestor'); if (g) g.scrollIntoView(); return; }
   if (ds.copy) { const txt = $(ds.copy).textContent; try { navigator.clipboard.writeText(txt).then(() => toast('Copiado'), () => toast('No se ha podido copiar')); } catch (err) { toast('No se ha podido copiar'); } return; }
   if (ds.q) { const o = $('q-' + ds.q); const v = Math.max(0, Math.min(999, Number(o.textContent) + Number(ds.d))); o.value = String(v); o.textContent = String(v); buyerTotal(); return; }
 });
 document.addEventListener('change', e => {
   const t = e.target, ds = t.dataset;
   if (ds.offer) { S.offer[ds.offer] = t.checked; save(); render(); return; }
-  if (ds.price) { const v = Math.max(0, Math.min(999, parseFloat(t.value) || 0)); S.prices[ds.price] = S.prices[ds.price] || {}; S.prices[ds.price][ds.t] = Math.round(v * 100) / 100; save(); render(); return; }
-  if (ds.ent) { S.ent[Number(ds.ent)] = t.checked; save(); return; }
+  if (ds.price) { const v = Math.max(0, Math.min(999, parseFloat(String(t.value).replace(',', '.')) || 0)); S.prices[ds.price] = S.prices[ds.price] || {}; S.prices[ds.price][ds.t] = Math.round(v * 100) / 100; save(); render(); return; }
+  if (ds.ent) { S.ent[Number(ds.ent)] = t.checked; save(); render(); return; }
   if (ds.fincaN != null) { const f = S.fincas[Number(ds.fincaN)]; if (f) { f.n = clean(t.value, 40) || f.n; f.al = norm(f.n).split(' ').filter(x => x.length > 3 && !['finca','huerta'].includes(x)); save(); } return; }
   if (t.id === 'fn') { S.farmer.n = clean(t.value, 40); save(); render(); return; }
   if (t.id === 'fp') { S.farmer.pueblo = clean(t.value, 40); save(); render(); return; }
   if (t.id === 'demoVoice') { S.demoVoice = t.checked; save(); return; }
+  if (t.id === 'hc') { S.set.hc = t.checked; save(); applyView(); return; }
+  const SETS = {setNif:['nif', 12], setDir:['dir', 120], setIban:['iban', 34], setEmail:['email', 80], setGestor:['gestor', 80], setSerie:['serie', 6]};
+  if (SETS[t.id]) { const [k, max] = SETS[t.id]; let v = clean(t.value, max); if (k === 'nif' || k === 'serie') v = v.toUpperCase().replace(/[^0-9A-Z]/g, ''); if (k === 'iban') v = v.toUpperCase().replace(/[^0-9A-Z ]/g, ''); if ((k === 'email' || k === 'gestor') && v && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v)) { toast('Ese email no parece correcto'); return; } S.set[k] = v; save(); toast('Guardado'); return; }
   if (t.id === 'quien') { buyerTotal(); return; }
+  if (t.id === 'cierre') { S.cierre = CIERRES.includes(t.value) ? t.value : CIERRES[0]; save(); render(); return; }
+  if (t.id === 'fotoFile') { setFoto(t.files && t.files[0]); t.value = ''; return; }
   if (t.id === 'importFile') { importData(t.files && t.files[0]); t.value = ''; }
 });
+document.addEventListener('toggle', e => { const d = e.target; if (d.tagName === 'DETAILS' && d.id) { if (d.open) openSec.add(d.id); else openSec.delete(d.id); } }, true);
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').hidden) closeSheet(); });
 window.addEventListener('hashchange', () => { closeSheet(); render(); });
 
+/* ---------- sin conexión: se avisa y todo sigue guardándose en el móvil ---------- */
+function netState(first){ const off = !navigator.onLine; $('net').hidden = !off; if (!first && off) toast('Sin conexión: lo que apuntes se guarda en este móvil'); }
+window.addEventListener('online', () => netState()); window.addEventListener('offline', () => netState());
+
 /* ---------- arranque ---------- */
 const stored = load();
-S = stored || blank();
-render();
+S = stored || upgrade(blank());
+render(); netState(true);
 if (!stored) welcome();
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 const isNative = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();

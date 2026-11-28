@@ -44,6 +44,56 @@ Con un dominio propio más adelante (por ejemplo `jarquia.es`), se añade en **S
 
 **iPhone:** abrir la dirección en **Safari** → botón Compartir → «Añadir a pantalla de inicio». Si el dictado de la app no funciona en el iPhone, el micrófono del propio teclado sirve en el cuadro «o escríbelo».
 
+## Novedades de la 2.0 («Arco y surco, simple»)
+
+Una pantalla, una cosa: menos texto y botones más grandes, para que cualquiera la use a la primera.
+- **Inicio**: el saludo, un botón enorme en forma de arco para apuntar la cosecha y **solo lo siguiente que toca** (por ejemplo, cobrar un pedido vencido, con su importe). Debajo, «Y 2 cosas más» lleva a Pedidos. Tocar la tarea abre ese pedido.
+- **Pedidos**: una fila grande por pedido con el nombre, el estado en palabras y color y la cifra que importa. Al tocarla se abre con todo: artículos, compensación o IVA, entrega, cobro, botones de aceptar, entregar, cobrar, avisar por WhatsApp y **papeles y facturas**. Los terminados quedan recogidos abajo.
+- **Cosecha** incluye ahora el almacén. **Vender** y la tienda del cliente siguen igual por dentro.
+- **Más** pasa a la cabecera (botón «Más») y sus apartados están recogidos: cuentas, clientes, gestor, ver mejor, facturación, tu finca, voz y tus datos.
+- Cuatro pestañas: Inicio, Cosecha, Pedidos y Vender.
+- Identidad de la Axarquía: banda de ladrillo con la red de sebka de los alminares mudéjares, cenefa de azulejo azul, blanco y negro, hornacina de arco apuntado en botones e iconos, fondo de yeso. Logo nuevo: hornacina con hoja de aguacate (también en el icono instalado y en el APK).
+- Seguridad: al recuperar una copia, el número de cada pedido solo puede ser un número (antes se aceptaba cualquier texto).
+- Fotos reales en la bienvenida (aguacate con bancales y el mar) y en la portada de la tienda cuando el agricultor no ha puesto la suya (mangos en el árbol). Son de dominio público y provisionales hasta tener fotos propias de productores o el trabajo de un ilustrador; detalle en `www/fotos/CREDITOS.md`.
+
+## Novedades de la 1.4 (identidad de la Axarquía)
+
+- Paleta sacada del paisaje: pizarra de las laderas (cabecera y texto), aguacate, mango, teja, Mediterráneo y cal.
+- Trama de sebka de los alminares mudéjares en la cabecera; paseros y alminar de ladrillo en las ilustraciones.
+- Logo: hoja de aguacate sobre pizarra (también en el icono instalado y en el APK).
+- Un color por fruta: almacén con barras de existencias, cuentas y precio de la caja en forma de etiqueta de fruta en la tienda.
+- Títulos en Bricolage Grotesque (OFL, autoalojada); el texto sigue en Atkinson Hyperlegible.
+- Desplegables con flecha propia y confirmación animada al apuntar (respeta «reducir movimiento»).
+
+## Novedades de la 1.3 (lo aprendido de apps similares)
+
+Basado en el estudio de Agroptima, CrowdFarming, Local Line, Choco, Plantix, WhatsApp Business y Agro Comercio Vivo:
+- **Para hoy** en Inicio: lo que toca hacer (cobrar lo vencido, responder pedidos, entregar, mirar el banco) con un toque para ir; si no hay nada, «Tienes todo al día».
+- **Estados con icono, color y palabra** en pedidos y cobros, y una barra de color a la izquierda de cada pedido.
+- **Vista previa del mensaje de WhatsApp** en Vender, igual a lo que recibirán los clientes; el cierre de pedidos se guarda.
+- **Tienda del agricultor** en la vista del cliente: foto de la finca, nombre y pueblo, «cogido esta semana», precio por caja y por kilo, y total fijo abajo con el botón de pedir.
+- **Foto de la finca** (Más → Tu finca): se reduce en el propio móvil y se guarda solo ahí.
+- **Bienvenida en tres pasos** con dibujos y **aviso de Sin conexión** (todo sigue guardándose en el móvil).
+
+## Novedades de la 1.2 (diseño)
+
+- Logo nuevo: hoja de aguacate en amarillo mango sobre verde (también en el icono instalado y en el APK).
+- Inicio con el paisaje de bancales y pueblo blanco en la cabecera y las cifras clave encima.
+- Fondo color cal, tarjetas blancas, iconos de línea propios para las acciones (la fruta solo representa fruta) y aviso de cobros vencidos en color tierra.
+- Bienvenida ilustrada, interruptores en lugar de casillas, precios con coma decimal, miles agrupados y cifras con la letra redondeada de los títulos.
+- Bordes de los campos con contraste suficiente para personas con baja visión. Probado con axe (WCAG 2.2 AA) en claro, oscuro, letra muy grande y alto contraste.
+
+## Novedades de la 1.1
+
+- **Ver mejor** (Más): letra Normal, Grande o Muy grande, más contraste y botón de altavoz que lee la pantalla en voz alta.
+- **Cobros**: cada pedido entregado tiene su plazo (30 días a negocios, por ser fruta perecedera; al entregar a particulares), cobros parciales, «dice que ha pagado» hasta comprobarlo en el banco, aviso de cobros vencidos en Inicio y recordatorio por WhatsApp.
+- **Papeles según el régimen de IVA** (Más → Facturación):
+  - Régimen agrario: recibo de compensación del 12 % a negocios y justificante de venta a particulares (en este régimen no se hace factura).
+  - Régimen general: factura con IVA del 4 %, numerada por serie y año. **En esta versión es un modelo para enseñar, no una factura válida**: la versión real la emitirá un programa de facturación que cumpla Verifactu.
+  - El régimen de cada pedido queda fijado al aceptarlo: cambiar el ajuste no altera ventas pasadas.
+- **Para tu gestor** (Más): resumen por mes o trimestre y archivo CSV (Excel en español) con documento, cliente, NIF, base, IVA o compensación, total, plazo y cobros.
+- Clientes editables, con email, NIF y dirección para las facturas.
+
 ## Para la demostración
 
 - Al abrirla por primera vez se puede empezar con la finca del agricultor (pone su nombre y su pueblo) o con la finca de ejemplo.
@@ -54,8 +104,8 @@ Con un dominio propio más adelante (por ejemplo `jarquia.es`), se añade en **S
 ## Comprobado
 
 - En un navegador de móvil (390 px): todos los recorridos, modo oscuro y sin conexión (recarga sin red).
-- Accesibilidad con axe (WCAG 2.2 AA) en todas las pantallas: sin fallos.
+- Accesibilidad con axe (WCAG 2.2 AA) en todas las pantallas, con todos los apartados abiertos, en claro, oscuro, letra muy grande y alto contraste: sin fallos.
 - Sin errores en la consola y sin ninguna petición a otros servidores.
 - El APK se compila en GitHub Actions; la voz nativa de Android hay que probarla en un teléfono real la primera vez.
 
-Fuentes Atkinson Hyperlegible y Fredoka con licencia SIL Open Font License (`www/fonts/`).
+Fuentes Atkinson Hyperlegible y Bricolage Grotesque con licencia SIL Open Font License (`www/fonts/`).
