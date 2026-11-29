@@ -3,7 +3,7 @@
    Todo texto que viene del usuario pasa por esc() antes de entrar en el HTML. */
 'use strict';
 (() => {
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 const KEY = 'jarquia-v1';
 
 /* ---------- dibujos de las frutas ---------- */
@@ -176,6 +176,67 @@ function render(){
   view.scrollTop = 0;
   if (focusOrd) { const d = $('o-' + focusOrd); focusOrd = null; if (d) { d.scrollIntoView({block:'start'}); d.querySelector('summary').focus({preventScroll:true}); } }
 }
+/* ---------- ayudas: la lista llega de ayudas.json (en la fase 2, del servidor) y el cruce con tu perfil se hace aquí, en el móvil ---------- */
+let AY = {actualizado:'', ayudas:[]};
+const AYV_KEY = 'jarquia-ayudas-vistas';
+const NIVELES = {europea:'Europea', nacional:'Nacional', autonomica:'Junta de Andalucía', provincial:'Diputación de Málaga', comarcal:'Comarca', local:'Ayuntamiento'};
+const AXARQUIA = ['alcaucin','alfarnate','alfarnatejo','algarrobo','almachar','archez','arenas','benamargosa','benamocarra','el borge','canillas de aceituno','canillas de albaida','colmenar','comares','competa','cutar','frigiliana','iznate','macharaviaya','moclinejo','nerja','periana','riogordo','salares','sayalonga','sedella','torrox','totalan','velez-malaga','velez malaga','vinuela','la vinuela','rincon de la victoria'];
+const hoyIso = () => new Date().toLocaleDateString('sv-SE');
+const isoOk = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+const txt = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+/* Solo enlaces https: un enlace javascript: o data: de una lista manipulada no llega a la pantalla */
+function safeUrl(u){ try { const x = new URL(String(u)); return x.protocol === 'https:' ? x.href : ''; } catch (e) { return ''; } }
+function cleanAyudas(d){
+  if (!d || typeof d !== 'object' || !Array.isArray(d.ayudas)) return {actualizado:'', ayudas:[]};
+  const hoy = hoyIso();
+  return {actualizado:isoOk(d.actualizado) || '', ayudas:d.ayudas.slice(0, 60).filter(a => a && typeof a === 'object').map(a => ({
+    id:/^[a-z0-9-]{1,60}$/.test(a.id) ? a.id : '', titulo:txt(a.titulo, 120), resumen:txt(a.resumen, 500), quien:txt(a.quien, 300), cuanto:txt(a.cuanto, 200),
+    estado:a.estado === 'abierta' ? 'abierta' : 'proxima', desde:isoOk(a.desde), hasta:isoOk(a.hasta), cuandoTxt:txt(a.cuandoTxt, 260), aviso:txt(a.aviso, 260),
+    niveles:Array.isArray(a.niveles) ? a.niveles.filter(n => Object.prototype.hasOwnProperty.call(NIVELES, n)).slice(0, 6) : [],
+    origen:txt(a.origen, 220), para:a.para === 'organizacion' ? 'organizacion' : 'agricultor',
+    zona:['axarquia','malaga','andalucia','espana','ue'].includes(a.zona) ? a.zona : 'ue', url:safeUrl(a.url), fuente:txt(a.fuente, 140),
+    contacto:/^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,120}\.[A-Za-z]{2,}$/.test(a.contacto || '') ? a.contacto : ''
+  })).filter(a => a.id && a.titulo && !(a.hasta && a.hasta < hoy))};
+}
+const vistas = () => { try { const v = JSON.parse(localStorage.getItem(AYV_KEY)); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch (e) { return []; } };
+function marcarVista(id){ const v = vistas(); if (!v.includes(id)) { v.push(id); try { localStorage.setItem(AYV_KEY, JSON.stringify(v.slice(-200))); } catch (e) {} } }
+const enAxarquia = () => AXARQUIA.includes(norm(String(S.farmer.pueblo || '')));
+const encaja = a => a.para === 'agricultor' && (a.zona !== 'axarquia' || enAxarquia());
+const ayudasNuevas = () => { const v = vistas(); return AY.ayudas.filter(a => a.estado === 'abierta' && encaja(a) && !v.includes(a.id)); };
+const ayPlazo = a => a.estado === 'abierta' ? (a.hasta ? `Abierta hasta el ${fmtD(a.hasta)}` : 'Abierta') : 'Próximamente';
+const ayNiveles = a => a.niveles.map(n => `<span class="pill lvl-${n}">${NIVELES[n]}</span>`).join(' ');
+function ayRow(a){
+  return `<button class="ayrow" type="button" data-ayuda="${a.id}">${arch('euro', a.estado === 'abierta' ? 'k-ayuda' : 'k-off')}<span class="grow"><span class="oname">${esc(a.titulo)}</span><span class="ostate ${a.estado}">${ayPlazo(a)}</span><span class="pills">${ayNiveles(a)}</span></span>${ai('chev', 'chev')}</button>`;
+}
+function ayudasBlock(){
+  if (!AY.ayudas.length) return '<p class="muted">Ahora mismo no hay ayudas en la lista. Cuando salga alguna que te pueda encajar, te avisamos aquí y en Inicio.</p>';
+  const tuyas = AY.ayudas.filter(a => a.para === 'agricultor'), org = AY.ayudas.filter(a => a.para === 'organizacion');
+  const ord = l => l.slice().sort((a, b) => (a.estado === 'abierta' ? 0 : 1) - (b.estado === 'abierta' ? 0 : 1));
+  return `${tuyas.length ? `<h3 class="h3">Para tu explotación</h3><div class="ays">${ord(tuyas).map(ayRow).join('')}</div>` : ''}
+  ${org.length ? `<h3 class="h3">Para cooperativas y consorcios</h3><p class="muted">Ayudas que no pide un agricultor solo, sino su cooperativa, su consorcio o una asociación.</p><div class="ays">${ord(org).map(ayRow).join('')}</div>` : ''}
+  <p class="muted">Ayudas europeas, nacionales, de la Junta y de la comarca. Lista de demostración con convocatorias reales${AY.actualizado ? ', revisada el ' + fmtD(AY.actualizado) : ''}. Fuentes: Base de Datos Nacional de Subvenciones, BOJA y Comisión Europea. Antes de pedir una ayuda, confírmalo con tu gestor, tu cooperativa o el organismo que la da.</p>`;
+}
+function ayudaSheet(id){
+  const a = AY.ayudas.find(x => x.id === id); if (!a) return;
+  marcarVista(a.id);
+  const fuera = a.zona === 'axarquia' && !enAxarquia();
+  openSheet(`<h2 tabindex="-1" data-autofocus>${esc(a.titulo)}</h2><p class="pills">${ayNiveles(a)}</p>
+  <p class="aystate ${a.estado}"><b>${a.estado === 'abierta' ? (a.desde && a.hasta ? `Abierta: del ${fmtD(a.desde)} al ${fmtD(a.hasta)}` : ayPlazo(a)) : 'Todavía no se puede pedir'}</b>${a.cuandoTxt ? `<br>${esc(a.cuandoTxt)}` : ''}</p>
+  <p>${esc(a.resumen)}</p>
+  <h3 class="h3">Quién puede pedirla</h3><p>${esc(a.quien)}</p>
+  ${a.cuanto ? `<h3 class="h3">Cuánto</h3><p>${esc(a.cuanto)}</p>` : ''}
+  ${a.origen ? `<h3 class="h3">De dónde sale el dinero</h3><p>${esc(a.origen)}</p>` : ''}
+  ${a.aviso ? `<p class="warn">${esc(a.aviso)}</p>` : ''}
+  ${fuera ? '<p class="warn">Es solo para la comarca de la Axarquía. Si tu finca está allí, revisa el pueblo en Más, Tu finca.</p>' : ''}
+  <p class="muted">Puede encajarte, pero confírmalo con tu gestor, tu cooperativa o el organismo antes de pedirla. Jarquía te avisa; no tramita la ayuda.</p>
+  <div class="stackbtns">${a.url ? `<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Ver la convocatoria oficial</a>` : ''}${a.contacto ? `<a class="btn alt" href="mailto:${esc(a.contacto)}">Escribir a ${esc(a.contacto)}</a>` : ''}<button class="btn alt" type="button" data-close="1">Cerrar</button></div>
+  ${a.fuente ? `<p class="muted">Fuente: ${esc(a.fuente)}</p>` : ''}`, a.titulo);
+  if (['inicio','mas'].includes(route())) setTimeout(() => { if ($('sheet').hidden) render(); }, 0);
+}
+function cargarAyudas(){
+  fetch('ayudas.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : null).then(d => { AY = cleanAyudas(d); if (['inicio','mas'].includes(route())) render(); }).catch(() => {});
+}
+
 /* ---------- piezas de la identidad: banda de sebka, cenefa y hornacina ---------- */
 const ARCO = 'M0 56V26C0 11 14 3 26 0C38 3 52 11 52 26V56Z';
 const arch = (k, c) => `<svg class="arch${c ? ' ' + c : ''}" viewBox="0 0 52 56" aria-hidden="true"><path class="fondo" d="${ARCO}"/><g transform="translate(14 22)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${AI[k]}</g></svg>`;
@@ -187,9 +248,12 @@ function vInicio(){
   const mic = `<button class="archmic" type="button" data-go="cosecha"><svg viewBox="0 0 52 56" aria-hidden="true"><path class="fondo" d="${ARCO}"/><g transform="translate(13 19) scale(1.08)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></g></svg><span>Apuntar cosecha</span></button>`;
   const hola = `Hola${S.farmer.n ? ', ' + esc(S.farmer.n) : ''}`;
   let next;
-  if (!first) next = `<div class="next ok">${arch('check', 'k-ok')}<span class="grow"><b class="ntxt">Tienes todo al día</b><span class="muted">Sin pedidos por responder ni cobros fuera de plazo</span></span></div>`;
+  const nuevas = ayudasNuevas();
+  const ayLink = nuevas.length ? (nuevas.length === 1 ? `<button class="morelink" type="button" data-ayuda="${nuevas[0].id}">Hay una ayuda que te puede encajar</button>` : `<button class="morelink" type="button" data-go="mas" data-sec="sec-ayudas">Hay ${nuevas.length} ayudas que te pueden encajar</button>`) : '';
+  if (!first && nuevas.length) next = `<h2 class="sr">Lo siguiente que toca</h2><button class="next" type="button" data-ayuda="${nuevas[0].id}">${arch('euro', 'k-ayuda')}<span class="grow"><span class="ntxt">Hay una ayuda que te puede encajar</span><span class="nnum ay">${esc(nuevas[0].titulo)}</span><span class="muted">${ayPlazo(nuevas[0])}</span></span>${ai('chev', 'chev')}</button>${nuevas.length > 1 ? `<button class="morelink" type="button" data-go="mas" data-sec="sec-ayudas">Y ${nuevas.length - 1} más</button>` : ''}`;
+  else if (!first) next = `<div class="next ok">${arch('check', 'k-ok')}<span class="grow"><b class="ntxt">Tienes todo al día</b><span class="muted">Sin pedidos por responder ni cobros fuera de plazo</span></span></div>`;
   else next = `<h2 class="sr">Lo siguiente que toca</h2><button class="next" type="button" data-go="pedidos" data-open="${first.id}">${arch(first.ic, 'k-' + first.k)}<span class="grow"><span class="ntxt">${first.txt}</span><span class="nnum">${first.num}</span><span class="muted">${first.sub}</span></span>${ai('chev', 'chev')}</button>
-  ${t.length > 1 ? `<button class="morelink" type="button" data-go="pedidos">Y ${t.length - 1} ${t.length === 2 ? 'cosa' : 'cosas'} más</button>` : ''}`;
+  ${t.length > 1 ? `<button class="morelink" type="button" data-go="pedidos">Y ${t.length - 1} ${t.length === 2 ? 'cosa' : 'cosas'} más</button>` : ''}${ayLink}`;
   return band(hola, S.farmer.pueblo ? esc(S.farmer.pueblo) + ', Axarquía' : '', mic) + `<div class="home">${next}</div>`;
 }
 /* Lo que toca hacer, ordenado por urgencia; en Inicio solo se enseña lo primero */
@@ -361,7 +425,8 @@ function vMas(){
   const datos = `<p class="muted">Todo lo que apuntas se guarda solo en este móvil. No se envía a ningún servidor.</p>
   <div class="stackbtns"><button class="btn alt" type="button" id="exportBtn">Hacer copia de seguridad</button><button class="btn alt" type="button" id="importBtn">Recuperar una copia</button><input class="filein" type="file" id="importFile" accept="application/json,.json" aria-label="Archivo de copia de Jarquía" tabindex="-1"><button class="btn alt" type="button" id="sampleBtn">Cargar la finca de ejemplo</button><button class="btn danger" type="button" id="wipeBtn">Borrar todos mis datos</button></div>`;
   const deben = owed().reduce((a, o) => a + pendingOf(o), 0);
-  return band('Más', 'Cuentas, clientes, papeles y ajustes') + `<div class="secs">
+  return band('Más', 'Ayudas, cuentas, clientes, papeles y ajustes') + `<div class="secs">
+  ${sec('ayudas', 'Ayudas y subvenciones', AY.ayudas.length ? `${AY.ayudas.filter(a => a.estado === 'abierta').length} abiertas ahora, también europeas` : 'Europeas, nacionales, de la Junta y de la comarca', ayudasBlock())}
   ${sec('cuentas', 'Cuentas de la campaña', rows.length ? 'Vendido ' + eur(total) : 'Aún no hay ventas', cuentas)}
   ${sec('clientes', 'Clientes', `${S.clients.length} cliente${S.clients.length === 1 ? '' : 's'}${deben ? ' · te deben ' + eur(deben) : ''}`, clientes)}
   ${sec('gestor', 'Para tu gestor', 'El archivo de ventas del mes o del trimestre', gestorBlock())}
@@ -375,7 +440,7 @@ function vMas(){
 
 /* ---------- hojas ---------- */
 let draft = null, lastFocus = null;
-function openSheet(html, label){ lastFocus = document.activeElement; $('panel').innerHTML = html; $('panel').setAttribute('aria-label', label || 'Detalle'); $('sheet').hidden = false; const f = $('panel').querySelector('button,input,select,textarea,a'); if (f) f.focus(); }
+function openSheet(html, label){ lastFocus = document.activeElement; $('panel').innerHTML = html; $('panel').setAttribute('aria-label', label || 'Detalle'); $('sheet').hidden = false; const f = $('panel').querySelector('[data-autofocus]') || $('panel').querySelector('button,input,select,textarea,a'); if (f) f.focus(); }
 function closeSheet(){ if ($('sheet').hidden) return; $('sheet').hidden = true; stopListening(); if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); }
 function sheetDraft(){
   const d = draft, p = d.p && prod(d.p), fr = d.fruit || (p && p.k);
@@ -590,7 +655,8 @@ function buyerTotal(){
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const ds = b.dataset;
-  if (ds.go) { if (ds.open) { openSec.add('o-' + ds.open); focusOrd = ds.open; } if (location.hash === '#' + ds.go) render(); else location.hash = ds.go; return; }
+  if (ds.ayuda) { ayudaSheet(ds.ayuda); return; }
+  if (ds.go) { if (ds.sec) openSec.add(ds.sec); if (ds.open) { openSec.add('o-' + ds.open); focusOrd = ds.open; } if (location.hash === '#' + ds.go) render(); else location.hash = ds.go; return; }
   if (ds.close) { closeSheet(); if (ds.focus && $(ds.focus)) $(ds.focus).focus(); return; }
   switch (b.id) {
     case 'micBtn': listen(); return;
@@ -698,6 +764,7 @@ const stored = load();
 S = stored || upgrade(blank());
 render(); netState(true);
 if (!stored) welcome();
+cargarAyudas();
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 const isNative = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
 if ('serviceWorker' in navigator && !isNative && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

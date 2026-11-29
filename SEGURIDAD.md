@@ -19,6 +19,8 @@
 
 **Datos fiscales y de cobro (1.1).** El NIF, la dirección y el IBAN del agricultor, y el NIF, email y dirección de sus clientes, se guardan también solo en el móvil. El archivo para el gestor lleva esos datos: se comparte desde el móvil y conviene mandarlo por un canal seguro. Las celdas del CSV que empiezan por `=`, `+`, `-` o `@` se neutralizan para que no se ejecuten como fórmulas al abrirlo en Excel.
 
+**Lista de ayudas (2.1).** Se trata como datos de fuera: solo enlaces https, texto escapado, identificadores y fechas con formato fijo, contacto enlazado solo si es un email válido, máximo 60 ayudas y fuera las caducadas. Cada protección tiene su prueba, y la prueba falla si se quita. El cruce con el perfil se hace en el móvil.
+
 **Foto de la finca (1.3).** Se elige o se hace con la cámara, se reduce en el propio móvil a 960 px como JPEG y se guarda solo en el almacenamiento local. Al recuperar una copia solo se acepta si es una imagen JPEG válida y de tamaño limitado. Se recomienda no sacar personas ni matrículas en ella.
 
 **Facturas.** En esta versión la factura es un modelo marcado como no válido. Un programa que emite facturas de verdad es un «sistema informático de facturación» sujeto a Verifactu (registro inalterable, huella encadenada, QR, envío a la AEAT y declaración responsable del fabricante). En la parte 2 se decide entre conectar un programa que ya cumpla o certificar Jarquía como tal.

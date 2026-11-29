@@ -44,6 +44,14 @@ Con un dominio propio más adelante (por ejemplo `jarquia.es`), se añade en **S
 
 **iPhone:** abrir la dirección en **Safari** → botón Compartir → «Añadir a pantalla de inicio». Si el dictado de la app no funciona en el iPhone, el micrófono del propio teclado sirve en el cuadro «o escríbelo».
 
+## Novedades de la 2.1 (ayudas)
+
+- **Ayudas y subvenciones** (Más): europeas, nacionales, de la Junta y de la comarca, separadas en «Para tu explotación» y «Para cooperativas y consorcios». Cada una con su ficha en lenguaje llano: plazo, quién puede pedirla, cuánto, de dónde sale el dinero y enlace a la convocatoria oficial.
+- **Aviso en Inicio** cuando hay una ayuda abierta que puede encajar con la finca (por ejemplo, LEADER si el pueblo está en la Axarquía). Deja de avisar cuando ya la has visto.
+- El cruce con el perfil se hace en el móvil: el perfil no sale del teléfono. Sin conexión se ve la última lista guardada.
+- La lista de la demo (`www/ayudas.json`) tiene cuatro convocatorias reales consultadas el 29/11/2026, todas con fondos europeos: LEADER de la Axarquía (abierta), solicitud única de la PAC (próxima), información sobre la PAC de la Comisión Europea (abierta, para organizaciones) y promoción AGRIP 2027 (próxima, para organizaciones). Hay que revisarla antes de cada demostración.
+- La fase 2 (servidor que la actualiza cada día y manda avisos) está descrita en `docs/fase2-servidor-ayudas.md`.
+
 ## Novedades de la 2.0 («Arco y surco, simple»)
 
 Una pantalla, una cosa: menos texto y botones más grandes, para que cualquiera la use a la primera.
