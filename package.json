@@ -2,7 +2,7 @@
   "name": "jarquia",
   "version": "1.0.0",
   "private": true,
-  "description": "Jarquía: app para productores de fruta subtropical de la Axarquía (versión para enseñar)",
+  "description": "Jarquía: app para productores de fruta subtropical de la Axarquía",
   "license": "UNLICENSED",
   "scripts": {
     "serve": "python3 -m http.server 8080 -d www"
@@ -10,6 +10,7 @@
   "dependencies": {
     "@capacitor-community/speech-recognition": "7.0.1",
     "@capacitor/android": "7.6.11",
+    "@capacitor/app": "7.1.2",
     "@capacitor/core": "7.6.11"
   },
   "devDependencies": {

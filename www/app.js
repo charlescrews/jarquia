@@ -3,7 +3,7 @@
    Todo texto que viene del usuario pasa por esc() antes de entrar en el HTML. */
 'use strict';
 (() => {
-const VERSION = '2.1.2';
+const VERSION = '2.1.3';
 const KEY = 'jarquia-v1';
 
 /* ---------- dibujos de las frutas ---------- */
@@ -261,7 +261,7 @@ function ayudasBlock(){
   const ord = l => l.slice().sort((a, b) => (a.estado === 'abierta' ? 0 : 1) - (b.estado === 'abierta' ? 0 : 1));
   return `${tuyas.length ? `<h3 class="h3">Para tu explotación</h3><div class="ays">${ord(tuyas).map(ayRow).join('')}</div>` : ''}
   ${org.length ? `<h3 class="h3">Para cooperativas y consorcios</h3><p class="muted">Ayudas que no pide un agricultor solo, sino su cooperativa, su consorcio o una asociación.</p><div class="ays">${ord(org).map(ayRow).join('')}</div>` : ''}
-  <p class="muted">Ayudas europeas, nacionales, de la Junta y de la comarca. Lista de demostración con convocatorias reales${AY.actualizado ? ', revisada el ' + fmtD(AY.actualizado) : ''}. Fuentes: Base de Datos Nacional de Subvenciones, BOJA y Comisión Europea. Antes de pedir una ayuda, confírmalo con tu gestor, tu cooperativa o el organismo que la da.</p>`;
+  <p class="muted">Ayudas europeas, nacionales, de la Junta y de la comarca. ${AY.actualizado ? 'Convocatorias revisadas el ' + fmtD(AY.actualizado) + '.' : ''} Fuentes: Base de Datos Nacional de Subvenciones, BOJA y Comisión Europea. Antes de pedir una ayuda, confírmalo con tu gestor, tu cooperativa o el organismo que la da.</p>`;
 }
 function ayudaSheet(id){
   const a = AY.ayudas.find(x => x.id === id); if (!a) return;
@@ -323,7 +323,7 @@ function vCosecha(){
   const disp = Object.values(S.stock).reduce((a, b) => a + b, 0);
   const mic = `<button class="archmic" type="button" id="micBtn" aria-label="Pulsa y habla"><svg viewBox="0 0 52 56" aria-hidden="true"><path class="fondo" d="${ARCO}"/><g transform="translate(13 19) scale(1.08)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></g></svg><span>Pulsa y habla</span></button>`;
   return band('Apuntar cosecha', 'Dilo como se lo dirías a un vecino', mic) + `
-  <p class="muted center">Por ejemplo: «treinta cajas de Hass de la finca de arriba»${S.demoVoice ? '<br>Voz de demostración activada' : ''}</p>
+  <p class="muted center">Por ejemplo: «treinta cajas de Hass de la finca de arriba»</p>
   <div class="or">o escríbelo</div>
   <label for="txt" class="first muted">Qué has cogido</label>
   <textarea id="txt" maxlength="160" placeholder="12 cajas de chirimoya de la huerta del río"></textarea>
@@ -415,7 +415,7 @@ function vCliente(){
   const av = P.filter(p => S.offer[p.id] && S.stock[p.id] > 0);
   const quien = S.clients.length ? `<label for="quien">Quién pide</label><select id="quien">${S.clients.map(c => `<option value="${esc(c.id)}">${esc(c.n)} (${c.t === 'neg' ? 'negocio' : 'particular'})</option>`).join('')}</select>` : '<p class="warn">Añade antes algún cliente en Más.</p>';
   return `<button class="btn alt small" type="button" data-go="vender">Volver a tu app</button>
-  <p class="preview mt">Vista previa: así lo verá tu cliente cuando la app tenga cuentas. Ahora el pedido se guarda en este móvil.</p>
+  <p class="preview mt">Así ve tu tienda un cliente. El pedido que hagas aquí te llega a Pedidos.</p>
   <section class="shop">
     <div class="cover">${S.farmer.foto ? `<img src="${esc(S.farmer.foto)}" alt="La finca de ${esc(S.farmer.n || 'tu agricultor')}">` : '<img src="fotos/tienda-mango-osteen.jpg" alt="Mangos en el árbol, con bancales al fondo" width="600" height="262">'}</div>
     <div class="who2"><span class="avatar" aria-hidden="true">${esc((S.farmer.n || 'J').trim().charAt(0).toUpperCase())}</span><div><h1 class="h3">${esc(S.farmer.n || 'Tu agricultor')}${S.farmer.pueblo ? ', de ' + esc(S.farmer.pueblo) : ''}</h1><p class="muted">Axarquía · Málaga · ${esc(S.fincas.map(f => f.n).join(' y '))}</p></div></div>
@@ -468,7 +468,7 @@ function vMas(){
   <label for="fn">Tu nombre</label><input type="text" id="fn" maxlength="40" autocomplete="given-name" value="${esc(S.farmer.n)}">
   ${puebloField('fp', S.farmer.pueblo, S.farmer.zona)}
   ${S.fincas.map((f, i) => `<label for="fi-${i}">Finca ${i + 1}</label><input type="text" id="fi-${i}" data-finca-n="${i}" maxlength="40" value="${esc(f.n)}">`).join('')}`;
-  const voz = `<label class="switch" for="demoVoice"><input type="checkbox" id="demoVoice"${S.demoVoice ? ' checked' : ''}>Voz de demostración (para presentaciones: el micrófono no se usa)</label>
+  const voz = `<label class="switch" for="demoVoice"><input type="checkbox" id="demoVoice"${S.demoVoice ? ' checked' : ''}>Modo presentación: el dictado se simula y el micrófono no se usa</label>
   <p class="muted">Con la voz normal, el dictado lo hace el propio teléfono con el servicio de Google o Apple. Jarquía no guarda el audio.</p>`;
   const datos = `<p class="muted">Todo lo que apuntas se guarda solo en este móvil. No se envía a ningún servidor.</p>
   <div class="stackbtns"><button class="btn alt" type="button" id="exportBtn">Hacer copia de seguridad</button><button class="btn alt" type="button" id="importBtn">Recuperar una copia</button><input class="filein" type="file" id="importFile" accept="application/json,.json" aria-label="Archivo de copia de Jarquía" tabindex="-1"><button class="btn alt" type="button" id="sampleBtn">Cargar la finca de ejemplo</button><button class="btn danger" type="button" id="wipeBtn">Borrar todos mis datos</button></div>`;
@@ -481,9 +481,10 @@ function vMas(){
   ${sec('ver', 'Ver mejor', 'Letra más grande y más contraste', ver)}
   ${sec('fact', 'Facturación', S.set.regimen === 'general' ? 'Régimen general, IVA 4 %' : 'Régimen agrario, compensación 12 %', fact)}
   ${sec('finca', 'Tu finca', 'Foto, nombre y fincas', finca)}
-  ${sec('voz', 'Voz', S.demoVoice ? 'Voz de demostración activada' : 'Dictado del teléfono', voz)}
+  ${sec('voz', 'Voz', S.demoVoice ? 'Modo presentación activado' : 'Dictado del teléfono', voz)}
   ${sec('datos', 'Tus datos', 'Copia de seguridad y finca de ejemplo', datos)}</div>
-  <p class="muted">Jarquía ${VERSION} · versión para enseñar. Fuentes Atkinson Hyperlegible y Bricolage Grotesque con licencia SIL OFL.</p>`;
+  ${window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? '<button class="btn alt wide" type="button" id="exitBtn">Salir de la app</button>' : ''}
+  <p class="muted center">Jarquía ${VERSION}</p>`;
 }
 
 /* ---------- hojas ---------- */
@@ -515,7 +516,7 @@ function startDraft(text){ const r = parse(text); draft = {heard:text, mode:r.mo
 let rec = null;
 function stopListening(){ if (rec) { try { rec.abort(); } catch (e) {} rec = null; } }
 function voiceFail(msg){ openSheet(`<h2>${esc(msg)}</h2><p class="muted">Puedes escribirlo o elegir con fotos.</p><div class="stackbtns"><button class="btn" type="button" data-close="1" data-focus="txt">Escribirlo</button><button class="btn alt" type="button" id="pickBtn">Elegir con fotos</button><button class="btn alt" type="button" id="useDemo">Usar la voz de demostración</button></div>`, 'Voz'); }
-function listening(sim){ openSheet(`<h2 class="center">Escuchando…</h2><div class="listen" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p class="muted center">${sim ? 'Voz de demostración' : 'Habla ahora. Cuando acabes, espera un momento.'}</p><button class="btn alt wide" type="button" data-close="1">Cancelar</button>`, 'Escuchando'); }
+function listening(sim){ openSheet(`<h2 class="center">Escuchando…</h2><div class="listen" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p class="muted center">Habla ahora. Cuando acabes, espera un momento.</p><button class="btn alt wide" type="button" data-close="1">Cancelar</button>`, 'Escuchando'); }
 async function listen(){
   if (S.demoVoice) { const ph = DEMOS[S.demoIdx % DEMOS.length]; S.demoIdx++; save(); listening(true); setTimeout(() => { if (!$('sheet').hidden) startDraft(ph); }, 1400); return; }
   if (!S.micNote) { openSheet(`<h2>Antes de hablar</h2><p>El dictado lo hace tu propio teléfono con el servicio de Google o de Apple, así que tu voz sale del móvil hacia ellos. Jarquía no guarda el audio, solo el texto que apuntes.</p><div class="stackbtns"><button class="btn y" type="button" id="micOk">Vale, dictar</button><button class="btn alt" type="button" data-close="1" data-focus="txt">Prefiero escribir</button></div>`, 'Antes de hablar'); return; }
@@ -579,7 +580,7 @@ function papeles(o){
     const txt = docText(k, o), subj = title + ' · ' + (S.farmer.n || 'Jarquía');
     const wa = c.tel ? `<a class="btn alt small" href="${esc(waLink(txt, c.tel))}" target="_blank" rel="noopener noreferrer">Mandar por WhatsApp</a>` : '';
     const mail = c.email ? `<a class="btn alt small" href="${esc('mailto:' + encodeURIComponent(c.email) + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(txt))}">Mandar por email</a>` : '';
-    return `<div class="card"><h3 class="h3">${esc(title)}</h3><p class="muted">${esc(note)}</p><details><summary>Ver el documento</summary>${k === 'factura' ? '<p class="draft">Versión para enseñar: no es una factura válida. En la versión real la emitirá un programa de facturación que cumpla Verifactu.</p>' : ''}<div class="paper" id="doc-${i}">${esc(txt)}</div></details><div class="btns">${wa}${mail}<button class="btn alt small" type="button" data-copy="doc-${i}">Copiar texto</button></div>${!c.tel && !c.email ? '<p class="muted">Pon el teléfono o el email del cliente en Más → Clientes para mandárselo desde aquí.</p>' : ''}</div>`;
+    return `<div class="card"><h3 class="h3">${esc(title)}</h3><p class="muted">${esc(note)}</p><details><summary>Ver el documento</summary>${k === 'factura' ? '<p class="draft">Borrador sin validez fiscal. La factura definitiva la emite un programa de facturación que cumpla Verifactu.</p>' : ''}<div class="paper" id="doc-${i}">${esc(txt)}</div></details><div class="btns">${wa}${mail}<button class="btn alt small" type="button" data-copy="doc-${i}">Copiar texto</button></div>${!c.tel && !c.email ? '<p class="muted">Pon el teléfono o el email del cliente en Más → Clientes para mandárselo desde aquí.</p>' : ''}</div>`;
   };
   openSheet(`<h2>Papeles del pedido ${o.id}</h2><p class="muted">${esc(c.n)}</p>` + docs.map(card).join('') + `<button class="btn wide" type="button" data-close="1">Cerrar</button><p class="muted">Modelos para revisar con tu gestor antes de usarlos de verdad.</p>`, 'Papeles');
 }
@@ -751,6 +752,7 @@ document.addEventListener('click', e => {
     case 'importBtn': $('importFile').click(); return;
     case 'sampleBtn': openSheet(`<h2>¿Cargar la finca de ejemplo?</h2><p>Se sustituyen tus datos de este móvil por los de ejemplo. Haz antes una copia si quieres conservarlos.</p><div class="btns"><button class="btn" type="button" id="sampleYes">Sí, cargar</button><button class="btn alt" type="button" data-close="1">Cancelar</button></div>`, 'Cargar ejemplo'); return;
     case 'sampleYes': S = upgrade(sample()); save(); closeSheet(); location.hash = 'inicio'; render(); toast('Finca de ejemplo cargada'); return;
+    case 'exitBtn': { const a = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App; if (a && a.exitApp) a.exitApp(); return; }
     case 'wipeBtn': openSheet(`<h2>¿Borrar todos tus datos?</h2><p>Se borra de este móvil todo lo apuntado: cosecha, clientes y pedidos. No se puede deshacer.</p><div class="btns"><button class="btn danger" type="button" id="wipeYes">Sí, borrar todo</button><button class="btn alt" type="button" data-close="1">Cancelar</button></div>`, 'Borrar datos'); return;
     case 'wipeYes': try { localStorage.removeItem(KEY); } catch (err) {} S = upgrade(blank()); closeSheet(); location.hash = 'inicio'; render(); welcome(); return;
     case 'startBlank': { const pu = nombreOficial(clean($('wp').value, 40)), zd = zonaDe(pu);

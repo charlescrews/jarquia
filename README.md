@@ -44,6 +44,13 @@ Con un dominio propio más adelante (por ejemplo `jarquia.es`), se añade en **S
 
 **iPhone:** abrir la dirección en **Safari** → botón Compartir → «Añadir a pantalla de inicio». Si el dictado de la app no funciona en el iPhone, el micrófono del propio teclado sirve en el cuadro «o escríbelo».
 
+## Novedades de la 2.1.3
+
+- Fuera los textos de «versión para enseñar» y «demostración» de la app. El pie de Más solo dice «Jarquía» y la versión.
+- La factura en régimen general se presenta como «Borrador sin validez fiscal»: la definitiva la emite un programa de facturación que cumpla Verifactu.
+- La voz simulada para presentaciones se llama ahora «Modo presentación» (Más → Voz) y no se anuncia en pantalla.
+- **Salir de la app** al final de Más, solo en la app de Android (APK). En la web instalada no aparece porque los navegadores no permiten que una página se cierre sola: se sale con el gesto o el botón de inicio del móvil. No hay «cerrar sesión» porque en esta fase no hay cuentas; llegará con las cuentas de la fase 2.
+
 ## Novedades de la 2.1.2 (pueblo de la finca)
 
 - Al escribir el pueblo salen sugerencias con botones grandes: los 31 pueblos de la Axarquía y sus núcleos más conocidos (Torre del Mar, Caleta de Vélez, Maro…, con su municipio) primero, y después los 103 municipios de la provincia de Málaga.

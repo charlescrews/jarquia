@@ -1,7 +1,7 @@
 /* Jarquía: funciona sin cobertura. Solo guarda en caché los archivos de la propia app;
    nunca datos del usuario (esos viven en el almacenamiento del navegador). */
 'use strict';
-const CACHE = 'jarquia-2.1.2';
+const CACHE = 'jarquia-2.1.3';
 const ASSETS = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/logo-arco.svg', 'icons/sebka-ladrillo.svg', 'icons/cenefa.svg', 'ayudas.json', 'fotos/bienvenida-aguacate-mar.jpg', 'fotos/tienda-mango-osteen.jpg',
   'fonts/atkinson-hyperlegible-latin-400-normal.woff2', 'fonts/atkinson-hyperlegible-latin-700-normal.woff2', 'fonts/bricolage-700.woff2', 'fonts/bricolage-800.woff2'];
