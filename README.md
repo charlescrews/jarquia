@@ -44,6 +44,15 @@ Con un dominio propio más adelante (por ejemplo `jarquia.es`), se añade en **S
 
 **iPhone:** abrir la dirección en **Safari** → botón Compartir → «Añadir a pantalla de inicio». Si el dictado de la app no funciona en el iPhone, el micrófono del propio teclado sirve en el cuadro «o escríbelo».
 
+## Novedades de la 2.1.2 (pueblo de la finca)
+
+- Al escribir el pueblo salen sugerencias con botones grandes: los 31 pueblos de la Axarquía y sus núcleos más conocidos (Torre del Mar, Caleta de Vélez, Maro…, con su municipio) primero, y después los 103 municipios de la provincia de Málaga.
+- Corrector de erratas: «Benamargossa» → «¿Querías decir Benamargosa?». Sin tildes o en minúsculas lo reconoce igual y guarda el nombre bien escrito.
+- Si el pueblo no está en la lista (una pedanía o un cortijo), pregunta dónde está la finca: en la Axarquía, en otra zona de Málaga, en otra provincia de Andalucía o fuera de Andalucía. Nunca bloquea.
+- Las ayudas se cruzan por zona: comarca, provincia, Andalucía, España y Unión Europea. Una finca fuera de la Axarquía sigue recibiendo los avisos de las ayudas de su ámbito. Sin zona conocida, solo las de España y la UE.
+- Inicio ya no pone «, Axarquía» detrás de cualquier pueblo: «Benamargosa, Axarquía», «Coín, Málaga» o solo «Écija».
+- Todo funciona sin conexión; las listas van dentro de la app.
+
 ## Novedades de la 2.1.1 (pulido)
 
 - Botones de un solo color en toda la app: ladrillo para la acción principal y borde ladrillo para la secundaria (antes se mezclaban verde y ladrillo). Lo seleccionado (cajas o kilos, finca, fruta) va igual.

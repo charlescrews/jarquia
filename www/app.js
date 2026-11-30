@@ -3,7 +3,7 @@
    Todo texto que viene del usuario pasa por esc() antes de entrar en el HTML. */
 'use strict';
 (() => {
-const VERSION = '2.1.1';
+const VERSION = '2.1.2';
 const KEY = 'jarquia-v1';
 
 /* ---------- dibujos de las frutas ---------- */
@@ -176,11 +176,56 @@ function render(){
   view.scrollTop = 0;
   if (focusOrd) { const d = $('o-' + focusOrd); focusOrd = null; if (d) { d.scrollIntoView({block:'start'}); d.querySelector('summary').focus({preventScroll:true}); } }
 }
+/* ---------- pueblo de la finca: sugerencias, corrector y zona; todo en el móvil, sin servicios de fuera ---------- */
+const PUEBLOS_AX = ['Alcaucín','Alfarnate','Alfarnatejo','Algarrobo','Almáchar','Árchez','Arenas','Benamargosa','Benamocarra','El Borge','Canillas de Aceituno','Canillas de Albaida','Colmenar','Comares','Cómpeta','Cútar','Frigiliana','Iznate','Macharaviaya','Moclinejo','Nerja','Periana','Riogordo','Rincón de la Victoria','Salares','Sayalonga','Sedella','Torrox','Totalán','Vélez-Málaga','La Viñuela'];
+/* Núcleos y pedanías conocidos de la Axarquía, con su municipio. Si falta alguno, la app pregunta. */
+const NUCLEOS_AX = {'Torre del Mar':'Vélez-Málaga','Caleta de Vélez':'Vélez-Málaga','Almayate':'Vélez-Málaga','Benajarafe':'Vélez-Málaga','Chilches':'Vélez-Málaga','Lagos':'Vélez-Málaga','Triana':'Vélez-Málaga','Trapiche':'Vélez-Málaga','Cajiz':'Vélez-Málaga','Algarrobo Costa':'Algarrobo','Mezquitilla':'Algarrobo','Maro':'Nerja','Torrox Costa':'Torrox','El Morche':'Torrox','La Cala del Moral':'Rincón de la Victoria','Benagalbón':'Rincón de la Victoria','Torre de Benagalbón':'Rincón de la Victoria','Los Romanes':'La Viñuela','Mondrón':'Periana'};
+/* Los 103 municipios de la provincia de Málaga */
+const PUEBLOS_MA = ['Alameda','Alcaucín','Alfarnate','Alfarnatejo','Algarrobo','Algatocín','Alhaurín de la Torre','Alhaurín el Grande','Almáchar','Almargen','Almogía','Álora','Alozaina','Alpandeire','Antequera','Árchez','Archidona','Ardales','Arenas','Arriate','Atajate','Benadalid','Benahavís','Benalauría','Benalmádena','Benamargosa','Benamocarra','Benaoján','Benarrabá','El Borge','El Burgo','Campillos','Canillas de Aceituno','Canillas de Albaida','Cañete la Real','Carratraca','Cartajima','Cártama','Casabermeja','Casarabonela','Casares','Coín','Colmenar','Comares','Cómpeta','Cortes de la Frontera','Cuevas Bajas','Cuevas de San Marcos','Cuevas del Becerro','Cútar','Estepona','Faraján','Frigiliana','Fuengirola','Fuente de Piedra','Gaucín','Genalguacil','Guaro','Humilladero','Igualeja','Istán','Iznate','Jimera de Líbar','Jubrique','Júzcar','La Viñuela','Macharaviaya','Málaga','Manilva','Marbella','Mijas','Moclinejo','Mollina','Monda','Montecorto','Montejaque','Nerja','Ojén','Parauta','Periana','Pizarra','Pujerra','Rincón de la Victoria','Riogordo','Ronda','Salares','Sayalonga','Sedella','Serrato','Sierra de Yeguas','Teba','Tolox','Torremolinos','Torrox','Totalán','Valle de Abdalajís','Vélez-Málaga','Villanueva de Algaidas','Villanueva de la Concepción','Villanueva de Tapia','Villanueva del Rosario','Villanueva del Trabuco','Yunquera'];
+const ZONAS = {axarquia:'En la Axarquía', malaga:'En otra zona de Málaga', andalucia:'En otra provincia de Andalucía', espana:'Fuera de Andalucía'};
+const ZONA_TXT = {axarquia:'la comarca de la Axarquía', malaga:'la provincia de Málaga', andalucia:'Andalucía', espana:'España', ue:'la Unión Europea'};
+const ZRANK = {axarquia:0, malaga:1, andalucia:2, espana:3, ue:4};
+const npu = s => norm(String(s || ''));
+const AXN = new Set([...PUEBLOS_AX, ...Object.keys(NUCLEOS_AX)].map(npu)), MAN = new Set(PUEBLOS_MA.map(npu));
+/* Zona que se deduce del nombre: '' sin pueblo, null si no está en las listas (hay que preguntar) */
+function zonaDe(p){ const n = npu(p); if (!n) return ''; if (AXN.has(n)) return 'axarquia'; if (MAN.has(n)) return 'malaga'; return null; }
+const zonaFinca = () => { const z = zonaDe(S.farmer.pueblo); return z === null ? (Object.prototype.hasOwnProperty.call(ZONAS, S.farmer.zona) ? S.farmer.zona : '') : z; };
+/* Nombre bien escrito si lo hay en las listas (para «benamargosa» guarda «Benamargosa») */
+function nombreOficial(p){ const n = npu(p); return [...PUEBLOS_MA, ...Object.keys(NUCLEOS_AX)].find(x => npu(x) === n) || p; }
+function distancia(a, b){ const m = a.length, n = b.length; let prev = Array.from({length:n + 1}, (_, j) => j); for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; } return prev[n]; }
+const CANDIDATOS = [...PUEBLOS_AX.map(n => ({n, ax:1})), ...Object.keys(NUCLEOS_AX).map(n => ({n, ax:1, de:NUCLEOS_AX[n]})), ...PUEBLOS_MA.filter(n => !PUEBLOS_AX.includes(n)).map(n => ({n, ax:0}))].map(c => ({...c, k:npu(c.n)}));
+function sugerencias(q){
+  const k = npu(q); if (k.length < 2 || AXN.has(k) || MAN.has(k)) return {lista:[], quiza:null};
+  const lista = CANDIDATOS.filter(c => c.k.startsWith(k) || c.k.split(' ').some(w => w.length > 2 && w.startsWith(k))).sort((a, b) => b.ax - a.ax || (a.de ? 1 : 0) - (b.de ? 1 : 0) || a.n.localeCompare(b.n, 'es')).slice(0, 4);
+  if (lista.length || k.length < 4) return {lista, quiza:null};
+  let best = null, bd = 99; CANDIDATOS.forEach(c => { const d = distancia(k, c.k); if (d < bd || (d === bd && c.ax > (best ? best.ax : 0))) { bd = d; best = c; } });
+  return {lista:[], quiza:bd <= (k.length < 7 ? 1 : 2) ? best : null};
+}
+const sugBtn = (c, id, txt) => `<button class="sug" type="button" data-pick-pueblo="${esc(c.n)}" data-for="${id}">${txt || esc(c.n)}${c.de ? `<small>${esc(c.de)}</small>` : ''}</button>`;
+function pintarSugerencias(inp){
+  const box = $(inp.id + '-sug'); if (!box) return;
+  const {lista, quiza} = sugerencias(inp.value);
+  box.innerHTML = lista.length ? lista.map(c => sugBtn(c, inp.id)).join('') : quiza ? `<span class="muted">¿Querías decir…?</span>${sugBtn(quiza, inp.id)}` : '';
+}
+let zonaElegida = '';
+function zonaAsk(id, pueblo, sel){
+  return `<fieldset class="zonaask" id="${id}-zonaset"><legend>«${esc(pueblo)}» no está en nuestra lista. ¿Dónde está tu finca?</legend><div class="chips">${Object.entries(ZONAS).map(([k, l]) => `<button class="chip" type="button" data-zona="${k}" data-for="${id}" aria-pressed="${sel === k}">${l}</button>`).join('')}</div><p class="muted">Si es una pedanía o un cortijo de la Axarquía, elige «En la Axarquía». Así te avisamos de las ayudas de tu zona.</p></fieldset>`;
+}
+function pintarZona(id, pueblo, sel){ const b = $(id + '-zona'); if (b) b.innerHTML = pueblo && zonaDe(pueblo) === null ? zonaAsk(id, pueblo, sel) : ''; }
+function puebloField(id, val, sel){
+  return `<label for="${id}">Pueblo de la finca</label><input type="text" id="${id}" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(val)}" aria-describedby="${id}-sug" data-pueblo-input="1">
+  <div id="${id}-sug" class="sugs" aria-live="polite"></div><div id="${id}-zona">${val && zonaDe(val) === null ? zonaAsk(id, val, sel) : ''}</div>`;
+}
+function fijarPueblo(id, v){
+  v = nombreOficial(clean(v, 40)); const inp = $(id); if (inp) inp.value = v; const box = $(id + '-sug'); if (box) box.innerHTML = '';
+  if (id === 'fp') { if (v !== S.farmer.pueblo) { S.farmer.pueblo = v; S.farmer.zona = zonaDe(v) || ''; save(); } pintarZona(id, v, S.farmer.zona); }
+  else { zonaElegida = zonaDe(v) || ''; pintarZona(id, v, zonaElegida); }
+}
+
 /* ---------- ayudas: la lista llega de ayudas.json (en la fase 2, del servidor) y el cruce con tu perfil se hace aquí, en el móvil ---------- */
 let AY = {actualizado:'', ayudas:[]};
 const AYV_KEY = 'jarquia-ayudas-vistas';
 const NIVELES = {europea:'Europea', nacional:'Nacional', autonomica:'Junta de Andalucía', provincial:'Diputación de Málaga', comarcal:'Comarca', local:'Ayuntamiento'};
-const AXARQUIA = ['alcaucin','alfarnate','alfarnatejo','algarrobo','almachar','archez','arenas','benamargosa','benamocarra','el borge','canillas de aceituno','canillas de albaida','colmenar','comares','competa','cutar','frigiliana','iznate','macharaviaya','moclinejo','nerja','periana','riogordo','salares','sayalonga','sedella','torrox','totalan','velez-malaga','velez malaga','vinuela','la vinuela','rincon de la victoria'];
 const hoyIso = () => new Date().toLocaleDateString('sv-SE');
 const isoOk = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
 const txt = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
@@ -200,8 +245,10 @@ function cleanAyudas(d){
 }
 const vistas = () => { try { const v = JSON.parse(localStorage.getItem(AYV_KEY)); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch (e) { return []; } };
 function marcarVista(id){ const v = vistas(); if (!v.includes(id)) { v.push(id); try { localStorage.setItem(AYV_KEY, JSON.stringify(v.slice(-200))); } catch (e) {} } }
-const enAxarquia = () => AXARQUIA.includes(norm(String(S.farmer.pueblo || '')));
-const encaja = a => a.para === 'agricultor' && (a.zona !== 'axarquia' || enAxarquia());
+const enAxarquia = () => zonaFinca() === 'axarquia';
+/* Encaja si la zona de la finca está dentro del ámbito de la ayuda; sin zona conocida, solo las de España y la UE */
+const enZona = a => { const z = zonaFinca(); return ZRANK[z || 'espana'] <= ZRANK[a.zona]; };
+const encaja = a => a.para === 'agricultor' && enZona(a);
 const ayudasNuevas = () => { const v = vistas(); return AY.ayudas.filter(a => a.estado === 'abierta' && encaja(a) && !v.includes(a.id)); };
 const ayPlazo = a => a.estado === 'abierta' ? (a.hasta ? `Abierta hasta el ${fmtD(a.hasta)}` : 'Abierta') : 'Próximamente';
 const ayNiveles = a => a.niveles.map(n => `<span class="pill lvl-${n}">${NIVELES[n]}</span>`).join(' ');
@@ -219,7 +266,7 @@ function ayudasBlock(){
 function ayudaSheet(id){
   const a = AY.ayudas.find(x => x.id === id); if (!a) return;
   marcarVista(a.id);
-  const fuera = a.zona === 'axarquia' && !enAxarquia();
+  const fuera = !enZona(a);
   openSheet(`<h2 tabindex="-1" data-autofocus>${esc(a.titulo)}</h2><p class="pills">${ayNiveles(a)}</p>
   <p class="aystate ${a.estado}"><b>${a.estado === 'abierta' ? (a.desde && a.hasta ? `Abierta: del ${fmtD(a.desde)} al ${fmtD(a.hasta)}` : ayPlazo(a)) : 'Todavía no se puede pedir'}</b>${a.cuandoTxt ? `<br>${esc(a.cuandoTxt)}` : ''}</p>
   <p>${esc(a.resumen)}</p>
@@ -227,7 +274,7 @@ function ayudaSheet(id){
   ${a.cuanto ? `<h3 class="h3">Cuánto</h3><p>${esc(a.cuanto)}</p>` : ''}
   ${a.origen ? `<h3 class="h3">De dónde sale el dinero</h3><p>${esc(a.origen)}</p>` : ''}
   ${a.aviso ? `<p class="warn">${esc(a.aviso)}</p>` : ''}
-  ${fuera ? '<p class="warn">Es solo para la comarca de la Axarquía. Si tu finca está allí, revisa el pueblo en Más, Tu finca.</p>' : ''}
+  ${fuera ? `<p class="warn">Es solo para ${ZONA_TXT[a.zona]}. Si tu finca está allí, revisa el pueblo en Más, Tu finca.</p>` : ''}
   <p class="muted">Puede encajarte, pero confírmalo con tu gestor, tu cooperativa o el organismo antes de pedirla. Jarquía te avisa; no tramita la ayuda.</p>
   <div class="stackbtns">${a.url ? `<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Ver la convocatoria oficial</a>` : ''}${a.contacto ? `<a class="btn alt" href="mailto:${esc(a.contacto)}">Escribir a ${esc(a.contacto)}</a>` : ''}<button class="btn alt" type="button" data-close="1">Cerrar</button></div>
   ${a.fuente ? `<p class="muted">Fuente: ${esc(a.fuente)}</p>` : ''}`, a.titulo);
@@ -254,7 +301,8 @@ function vInicio(){
   else if (!first) next = `<div class="next ok">${arch('check', 'k-ok')}<span class="grow"><b class="ntxt">Tienes todo al día</b><span class="muted">Sin pedidos por responder ni cobros fuera de plazo</span></span></div>`;
   else next = `<h2 class="sr">Lo siguiente que toca</h2><button class="next" type="button" data-go="pedidos" data-open="${first.id}">${arch(first.ic, 'k-' + first.k)}<span class="grow"><span class="ntxt">${first.txt}</span><span class="nnum">${first.num}</span><span class="muted">${first.sub}</span></span>${ai('chev', 'chev')}</button>
   ${t.length > 1 ? `<button class="morelink" type="button" data-go="pedidos">Y ${t.length - 1} ${t.length === 2 ? 'cosa' : 'cosas'} más</button>` : ''}${ayLink}`;
-  return band(hola, S.farmer.pueblo ? esc(S.farmer.pueblo) + ', Axarquía' : '', mic) + `<div class="home">${next}</div>`;
+  const zf = zonaFinca(), lugar = S.farmer.pueblo ? esc(S.farmer.pueblo) + (zf === 'axarquia' ? ', Axarquía' : zf === 'malaga' && npu(S.farmer.pueblo) !== 'malaga' ? ', Málaga' : '') : '';
+  return band(hola, lugar, mic) + `<div class="home">${next}</div>`;
 }
 /* Lo que toca hacer, ordenado por urgencia; en Inicio solo se enseña lo primero */
 function tareas(){
@@ -418,7 +466,7 @@ function vMas(){
   <div class="btns"><button class="btn alt" type="button" id="fotoBtn">${S.farmer.foto ? 'Cambiar la foto' : 'Hacer o elegir foto'}</button>${S.farmer.foto ? '<button class="btn alt" type="button" id="fotoDel">Quitar la foto</button>' : ''}</div>
   <input class="filein" type="file" id="fotoFile" accept="image/*" capture="environment" aria-label="Foto de tu finca" tabindex="-1">
   <label for="fn">Tu nombre</label><input type="text" id="fn" maxlength="40" autocomplete="given-name" value="${esc(S.farmer.n)}">
-  <label for="fp">Pueblo</label><input type="text" id="fp" maxlength="40" value="${esc(S.farmer.pueblo)}">
+  ${puebloField('fp', S.farmer.pueblo, S.farmer.zona)}
   ${S.fincas.map((f, i) => `<label for="fi-${i}">Finca ${i + 1}</label><input type="text" id="fi-${i}" data-finca-n="${i}" maxlength="40" value="${esc(f.n)}">`).join('')}`;
   const voz = `<label class="switch" for="demoVoice"><input type="checkbox" id="demoVoice"${S.demoVoice ? ' checked' : ''}>Voz de demostración (para presentaciones: el micrófono no se usa)</label>
   <p class="muted">Con la voz normal, el dictado lo hace el propio teléfono con el servicio de Google o Apple. Jarquía no guarda el audio.</p>`;
@@ -606,9 +654,10 @@ function newOrderSheet(){
   <div class="btns"><button class="btn" type="button" id="saveOrder">Guardar el pedido</button><button class="btn alt" type="button" data-close="1">Cancelar</button></div>`, 'Apuntar un pedido');
 }
 function welcome(){
+  zonaElegida = '';
   openSheet(`<div class="welcome"><img class="scene photo" src="fotos/bienvenida-aguacate-mar.jpg" alt="Aguacate en el árbol, con bancales y el mar al fondo" width="960" height="450"><h2>Te damos la bienvenida a Jarquía</h2><ol class="steps"><li><span class="tile">${mic(26)}</span>Apunta lo que coges, hablando</li><li><span class="tile">${ai('vender')}</span>Ofrécelo a tus clientes por WhatsApp</li><li><span class="tile">${ai('euro')}</span>Cobra y ten los papeles hechos</li></ol></div>
   <label for="wn">Tu nombre</label><input type="text" id="wn" maxlength="40" autocomplete="given-name">
-  <label for="wp">Pueblo</label><input type="text" id="wp" maxlength="40">
+  ${puebloField('wp', '', '')}
   <div class="stackbtns"><button class="btn y" type="button" id="startBlank">Empezar con mi finca</button><button class="btn alt" type="button" id="startSample">Ver la finca de ejemplo</button></div>
   <p class="muted">Lo que apuntes se guarda solo en este móvil.</p>`, 'Bienvenida');
 }
@@ -626,7 +675,7 @@ async function exportData(){
 function importData(file){
   if (!file || file.size > 2000000) { toast('Ese archivo no es una copia de Jarquía'); return; }
   const fr = new FileReader();
-  fr.onload = () => { try { const d = JSON.parse(fr.result); if (!valid(d)) throw new Error('no'); d.clients = d.clients.slice(0, 2000).map(c => ({id:clean(c.id, 40), n:clean(c.n, 60), t:c.t === 'neg' ? 'neg' : 'part', z:clean(c.z, 40), tel:clean(c.tel, 16), email:clean(c.email, 80), nif:clean(c.nif, 12), dir:clean(c.dir, 120)})); d.farmer = {n:clean(d.farmer.n, 40), pueblo:clean(d.farmer.pueblo, 40), ...(okFoto(d.farmer.foto) ? {foto:d.farmer.foto} : {})}; d.fincas = d.fincas.slice(0, 10).map((f, i) => ({id:clean(f.id, 20) || 'f' + (i + 1), n:clean(f.n, 40), al:Array.isArray(f.al) ? f.al.map(a => norm(clean(a, 20))) : []})); Object.keys(d.stock).forEach(k => { if (!prod(k)) delete d.stock[k]; else d.stock[k] = Math.max(0, Number(d.stock[k]) || 0); }); d.orders = d.orders.filter(o => Array.isArray(o.items)).map((o, n) => ({...o, id:Number.isSafeInteger(Number(o.id)) && Number(o.id) > 0 ? Number(o.id) : Date.now() + n, items:o.items.filter(i => prod(i.p)).map(i => ({p:i.p, kg:Math.max(0, Number(i.kg) || 0), pr:Math.max(0, Number(i.pr) || 0)}))})); S = upgrade({...blank(), ...d}); save(); render(); toast('Copia recuperada'); } catch (e) { toast('Ese archivo no es una copia de Jarquía'); } };
+  fr.onload = () => { try { const d = JSON.parse(fr.result); if (!valid(d)) throw new Error('no'); d.clients = d.clients.slice(0, 2000).map(c => ({id:clean(c.id, 40), n:clean(c.n, 60), t:c.t === 'neg' ? 'neg' : 'part', z:clean(c.z, 40), tel:clean(c.tel, 16), email:clean(c.email, 80), nif:clean(c.nif, 12), dir:clean(c.dir, 120)})); d.farmer = {n:clean(d.farmer.n, 40), pueblo:clean(d.farmer.pueblo, 40), zona:Object.prototype.hasOwnProperty.call(ZONAS, d.farmer.zona) ? d.farmer.zona : '', ...(okFoto(d.farmer.foto) ? {foto:d.farmer.foto} : {})}; d.fincas = d.fincas.slice(0, 10).map((f, i) => ({id:clean(f.id, 20) || 'f' + (i + 1), n:clean(f.n, 40), al:Array.isArray(f.al) ? f.al.map(a => norm(clean(a, 20))) : []})); Object.keys(d.stock).forEach(k => { if (!prod(k)) delete d.stock[k]; else d.stock[k] = Math.max(0, Number(d.stock[k]) || 0); }); d.orders = d.orders.filter(o => Array.isArray(o.items)).map((o, n) => ({...o, id:Number.isSafeInteger(Number(o.id)) && Number(o.id) > 0 ? Number(o.id) : Date.now() + n, items:o.items.filter(i => prod(i.p)).map(i => ({p:i.p, kg:Math.max(0, Number(i.kg) || 0), pr:Math.max(0, Number(i.pr) || 0)}))})); S = upgrade({...blank(), ...d}); save(); render(); toast('Copia recuperada'); } catch (e) { toast('Ese archivo no es una copia de Jarquía'); } };
   fr.readAsText(file);
 }
 
@@ -652,10 +701,15 @@ function buyerTotal(){
 }
 
 /* ---------- eventos ---------- */
+/* Sugerencias del pueblo mientras se escribe; tocar una no quita el foco del campo */
+document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.puebloInput) pintarSugerencias(e.target); });
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.sug')) e.preventDefault(); });
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const ds = b.dataset;
   if (ds.ayuda) { ayudaSheet(ds.ayuda); return; }
+  if (ds.pickPueblo) { fijarPueblo(ds.for, ds.pickPueblo); const i = $(ds.for); if (i) i.focus(); return; }
+  if (ds.zona && ZONAS[ds.zona]) { if (ds.for === 'fp') { S.farmer.zona = ds.zona; save(); } else zonaElegida = ds.zona; document.querySelectorAll(`[data-zona][data-for="${ds.for}"]`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.zona === ds.zona))); return; }
   if (ds.go) { if (ds.sec) openSec.add(ds.sec); if (ds.open) { openSec.add('o-' + ds.open); focusOrd = ds.open; } if (location.hash === '#' + ds.go) render(); else location.hash = ds.go; return; }
   if (ds.close) { closeSheet(); if (ds.focus && $(ds.focus)) $(ds.focus).focus(); return; }
   switch (b.id) {
@@ -699,7 +753,9 @@ document.addEventListener('click', e => {
     case 'sampleYes': S = upgrade(sample()); save(); closeSheet(); location.hash = 'inicio'; render(); toast('Finca de ejemplo cargada'); return;
     case 'wipeBtn': openSheet(`<h2>¿Borrar todos tus datos?</h2><p>Se borra de este móvil todo lo apuntado: cosecha, clientes y pedidos. No se puede deshacer.</p><div class="btns"><button class="btn danger" type="button" id="wipeYes">Sí, borrar todo</button><button class="btn alt" type="button" data-close="1">Cancelar</button></div>`, 'Borrar datos'); return;
     case 'wipeYes': try { localStorage.removeItem(KEY); } catch (err) {} S = upgrade(blank()); closeSheet(); location.hash = 'inicio'; render(); welcome(); return;
-    case 'startBlank': S = upgrade(blank(clean($('wn').value, 40), clean($('wp').value, 40))); save(); closeSheet(); render(); return;
+    case 'startBlank': { const pu = nombreOficial(clean($('wp').value, 40)), zd = zonaDe(pu);
+      if (zd === null && !zonaElegida) { pintarZona('wp', pu, ''); const fs = $('wp-zonaset'); if (fs) { fs.scrollIntoView({block:'center'}); fs.querySelector('button').focus(); } return; }
+      S = upgrade(blank(clean($('wn').value, 40), pu)); S.farmer.zona = zd === null ? zonaElegida : (zd || ''); save(); closeSheet(); render(); return; }
     case 'startSample': S = upgrade(sample()); save(); closeSheet(); render(); return;
   }
   if (ds.opt) { if (ds.opt === 'none') { draft.mode = 'none'; draft.opts = []; } else { draft.p = ds.opt; draft.mode = 'ok'; } sheetDraft(); return; }
@@ -740,7 +796,7 @@ document.addEventListener('change', e => {
   if (ds.ent) { S.ent[Number(ds.ent)] = t.checked; save(); render(); return; }
   if (ds.fincaN != null) { const f = S.fincas[Number(ds.fincaN)]; if (f) { f.n = clean(t.value, 40) || f.n; f.al = norm(f.n).split(' ').filter(x => x.length > 3 && !['finca','huerta'].includes(x)); save(); } return; }
   if (t.id === 'fn') { S.farmer.n = clean(t.value, 40); save(); render(); return; }
-  if (t.id === 'fp') { S.farmer.pueblo = clean(t.value, 40); save(); render(); return; }
+  if (t.id === 'fp' || t.id === 'wp') { fijarPueblo(t.id, t.value); return; }
   if (t.id === 'demoVoice') { S.demoVoice = t.checked; save(); return; }
   if (t.id === 'hc') { S.set.hc = t.checked; save(); applyView(); return; }
   const SETS = {setNif:['nif', 12], setDir:['dir', 120], setIban:['iban', 34], setEmail:['email', 80], setGestor:['gestor', 80], setSerie:['serie', 6]};
