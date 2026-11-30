@@ -1,64 +1,30 @@
-# Genera el archivo de instalación para Android (APK de pruebas) y lo deja en «Releases».
-name: App Android
+# Publica la app (carpeta www) en GitHub Pages con HTTPS cada vez que cambia.
+name: Publicar la app
 on:
   push:
     branches: [main]
-    paths: ['www/**', 'package.json', 'package-lock.json', 'capacitor.config.json', 'resources/**', '.github/workflows/android.yml']
+    paths: ['www/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
 jobs:
-  apk:
+  publicar:
     runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-<<<<<<< HEAD
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
           path: www
       - id: despliegue
         uses: actions/deploy-pages@v5
-=======
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 22
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 21
-      - name: Dependencias exactas del lockfile
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Proyecto Android
-        run: npx cap add android
-      - name: Micrófono, dictado e iconos
-        run: |
-          M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>#' "$M"
-          grep -q RECORD_AUDIO "$M"
-          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml
-          cp -r resources/android/mipmap-* android/app/src/main/res/
-      - name: Copiar la app al proyecto
-        run: npx cap sync android
-      - name: Permitir el puente de Capacitor en la app nativa
-        # Capacitor inyecta su puente como script en la página; solo en el APK se admite script en línea.
-        run: |
-          F=android/app/src/main/assets/public/index.html
-          sed -i "s#script-src 'self'#script-src 'self' 'unsafe-inline'#" "$F"
-          grep -q "'unsafe-inline'" "$F"
-      - name: Compilar
-        run: cd android && ./gradlew assembleDebug --no-daemon
-      - name: Guardar el APK
-        uses: actions/upload-artifact@v7
-        with:
-          name: jarquia-android
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-      - name: Publicar en Releases para descargarlo desde el móvil
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk jarquia.apk
-          gh release create "android-${{ github.run_number }}" jarquia.apk --repo "${{ github.repository }}" --prerelease --title "Jarquía para Android (${{ github.run_number }})" --notes "APK de pruebas para enseñar la app. Instálalo en Android permitiendo «instalar apps desconocidas» para el navegador."
->>>>>>> 8418c003b7d53e18f4bd1bc9a4046e02e2b39fac
