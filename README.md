@@ -44,6 +44,14 @@ Con un dominio propio más adelante (por ejemplo `jarquia.es`), se añade en **S
 
 **iPhone:** abrir la dirección en **Safari** → botón Compartir → «Añadir a pantalla de inicio». Si el dictado de la app no funciona en el iPhone, el micrófono del propio teclado sirve en el cuadro «o escríbelo».
 
+## Novedades de la 2.1.1 (pulido)
+
+- Botones de un solo color en toda la app: ladrillo para la acción principal y borde ladrillo para la secundaria (antes se mezclaban verde y ladrillo). Lo seleccionado (cajas o kilos, finca, fruta) va igual.
+- Tienda del cliente en móviles pequeños: los botones de más y menos ya no se salen de la tarjeta.
+- El icono de «Pedido nuevo» ya no sale como un punto; «12 %» y «4 %» no se parten al final de línea; textos corregidos («1 pedido cerrado», «Guardar el pedido»).
+- Vista previa al compartir el enlace por WhatsApp o redes (imagen con el logo y la foto del aguacate).
+- Las fuentes se cargan antes (sin parpadeo en la primera visita) y la foto de la tienda pesa la mitad, a su tamaño original.
+
 ## Novedades de la 2.1 (ayudas)
 
 - **Ayudas y subvenciones** (Más): europeas, nacionales, de la Junta y de la comarca, separadas en «Para tu explotación» y «Para cooperativas y consorcios». Cada una con su ficha en lenguaje llano: plazo, quién puede pedirla, cuánto, de dónde sale el dinero y enlace a la convocatoria oficial.

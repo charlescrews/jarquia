@@ -3,7 +3,7 @@
    Todo texto que viene del usuario pasa por esc() antes de entrar en el HTML. */
 'use strict';
 (() => {
-const VERSION = '2.1.0';
+const VERSION = '2.1.1';
 const KEY = 'jarquia-v1';
 
 /* ---------- dibujos de las frutas ---------- */
@@ -104,8 +104,8 @@ const eur = n => n.toLocaleString('es-ES', {style:'currency', currency:'EUR', us
 const num = n => n.toLocaleString('es-ES', {maximumFractionDigits:1, useGrouping:'always'});
 const dec = n => Number(n).toFixed(2).replace('.', ',');
 const price = (p, t) => (S.prices[p.id] && S.prices[p.id][t] != null) ? S.prices[p.id][t] : p[t];
-/* Importes del pedido. Régimen agrario (reagp): a negocios se suma la compensación del 12 %, a particulares nada.
-   Régimen general: IVA del 4 % (fruta fresca) a todos. Se redondea a céntimos. */
+/* Importes del pedido. Régimen agrario (reagp): a negocios se suma la compensación del 12 %, a particulares nada.
+   Régimen general: IVA del 4 % (fruta fresca) a todos. Se redondea a céntimos. */
 const r2 = n => Math.round(n * 100) / 100;
 const tot = (o, d) => { const D = d || S; const c = D.clients.find(x => x.id === o.c) || {t:'part'}; const base = r2(o.items.reduce((a, i) => a + i.kg * i.pr, 0));
   const gen = (o.reg || (D.set && D.set.regimen)) === 'general'; const comp = !gen && c.t === 'neg' ? r2(base * 0.12) : 0; const iva = gen ? r2(base * 0.04) : 0;
@@ -298,7 +298,7 @@ function payLine(o){
 /* Estado de un pedido en palabras, con su color y la cifra que importa */
 function ordState(o){
   const t = tot(o);
-  if (o.st === 'nuevo') return {k:'nuevo', ic:'nuevo', txt:'Pedido nuevo', amt:num(t.kg) + ' kg'};
+  if (o.st === 'nuevo') return {k:'nuevo', ic:'pedidos', txt:'Pedido nuevo', amt:num(t.kg) + ' kg'};
   if (o.st === 'rechazado') return {k:'off', ic:'aviso', txt:'No aceptado', amt:eur(t.total)};
   if (isPaid(o)) return {k:'ok', ic:'check', txt:o.st === 'entregado' ? 'Entregado y cobrado' : 'Cobrado, por entregar', amt:eur(t.total)};
   if (overdue(o)) return {k:'venc', ic:'plazo', txt:'Sin cobrar, vencido', amt:eur(pendingOf(o))};
@@ -326,8 +326,8 @@ function ordRow(o){
   <div class="obody">
     <p class="muted meta">${c.t === 'neg' ? 'Negocio' : 'Particular'}${c.z ? ' · ' + esc(c.z) : ''} · ${esc(o.d)}${o.inv ? ' · factura ' + esc(o.inv.num) : ''}</p>
     ${o.items.map(i => { const p = prod(i.p); return `<div class="row tight"><span class="ico sm">${ICONS[p.k]}</span><span class="grow">${num(i.kg)} kg ${name(p)}<br><span class="muted">${eur(i.pr)}/kg</span></span><span class="num">${eur(i.kg * i.pr)}</span></div>`; }).join('')}
-    ${t.comp ? `<div class="row tight"><span class="grow muted">Compensación agraria 12 %</span><span class="num">${eur(t.comp)}</span></div>` : ''}
-    ${t.iva ? `<div class="row tight"><span class="grow muted">IVA 4 %</span><span class="num">${eur(t.iva)}</span></div>` : ''}
+    ${t.comp ? `<div class="row tight"><span class="grow muted">Compensación agraria 12 %</span><span class="num">${eur(t.comp)}</span></div>` : ''}
+    ${t.iva ? `<div class="row tight"><span class="grow muted">IVA 4 %</span><span class="num">${eur(t.iva)}</span></div>` : ''}
     <div class="row tight"><span class="grow"><b>Total</b><br><span class="muted">${ENTREGAS[o.e] || ''}</span></span><span class="num big2">${eur(t.total)}</span></div>
     ${payLine(o)}
     <div class="btns">${acts}</div>
@@ -341,7 +341,7 @@ function vPedidos(){
   return band('Pedidos', act.length ? `${act.length} por hacer` : 'Todo hecho') +
   (act.length ? `<div class="ords">${act.map(ordRow).join('')}</div>` : '<p class="sub">No tienes nada pendiente.</p>') +
   `<button class="btn alt wide" type="button" id="newOrder">Apuntar un pedido</button>` +
-  (fin.length ? `<details class="sec" id="sec-fin"${isOpen('sec-fin')}><summary><span class="grow">Terminados<small>${fin.length} pedido${fin.length === 1 ? '' : 's'} entregados y cobrados o no aceptados</small></span>${ai('chev', 'chev')}</summary><div class="ords">${fin.map(ordRow).join('')}</div></details>` : '');
+  (fin.length ? `<details class="sec" id="sec-fin"${isOpen('sec-fin')}><summary><span class="grow">Terminados<small>${fin.length === 1 ? '1 pedido cerrado' : fin.length + ' pedidos cerrados'}: cobrados o no aceptados</small></span>${ai('chev', 'chev')}</summary><div class="ords">${fin.map(ordRow).join('')}</div></details>` : '');
 }
 function vVender(){
   const av = P.filter(p => S.stock[p.id] > 0);
@@ -369,7 +369,7 @@ function vCliente(){
   return `<button class="btn alt small" type="button" data-go="vender">Volver a tu app</button>
   <p class="preview mt">Vista previa: así lo verá tu cliente cuando la app tenga cuentas. Ahora el pedido se guarda en este móvil.</p>
   <section class="shop">
-    <div class="cover">${S.farmer.foto ? `<img src="${esc(S.farmer.foto)}" alt="La finca de ${esc(S.farmer.n || 'tu agricultor')}">` : '<img src="fotos/tienda-mango-osteen.jpg" alt="Mangos en el árbol, con bancales al fondo" width="1120" height="490">'}</div>
+    <div class="cover">${S.farmer.foto ? `<img src="${esc(S.farmer.foto)}" alt="La finca de ${esc(S.farmer.n || 'tu agricultor')}">` : '<img src="fotos/tienda-mango-osteen.jpg" alt="Mangos en el árbol, con bancales al fondo" width="600" height="262">'}</div>
     <div class="who2"><span class="avatar" aria-hidden="true">${esc((S.farmer.n || 'J').trim().charAt(0).toUpperCase())}</span><div><h1 class="h3">${esc(S.farmer.n || 'Tu agricultor')}${S.farmer.pueblo ? ', de ' + esc(S.farmer.pueblo) : ''}</h1><p class="muted">Axarquía · Málaga · ${esc(S.fincas.map(f => f.n).join(' y '))}</p></div></div>
     <p class="pitch">Fruta cogida en su punto, del árbol a tu casa o a tu negocio, sin intermediarios.</p>
   </section>
@@ -383,11 +383,11 @@ function vCliente(){
 }
 function gestorBlock(){
   const rows = gestorRows(), sm = gestorSum(rows), [a, b, label] = periodRange(gestorPeriod), gen = S.set.regimen === 'general';
-  const body = `Hola, te paso las ventas de ${S.farmer.n || 'mi explotación'} de ${label} (${fmtD(a)} a ${fmtD(b)}):\n\nVentas entregadas: ${rows.length}\nBase: ${eur(sm.base)}${sm.iva ? '\nIVA 4 %: ' + eur(sm.iva) : ''}${sm.comp ? '\nCompensación agraria 12 %: ' + eur(sm.comp) : ''}\nTotal: ${eur(sm.total)}\nCobrado: ${eur(sm.cob)}\nPendiente: ${eur(Math.max(0, r2(sm.total - sm.cob)))}\n\nTe adjunto el archivo con el detalle.`;
+  const body = `Hola, te paso las ventas de ${S.farmer.n || 'mi explotación'} de ${label} (${fmtD(a)} a ${fmtD(b)}):\n\nVentas entregadas: ${rows.length}\nBase: ${eur(sm.base)}${sm.iva ? '\nIVA 4 %: ' + eur(sm.iva) : ''}${sm.comp ? '\nCompensación agraria 12 %: ' + eur(sm.comp) : ''}\nTotal: ${eur(sm.total)}\nCobrado: ${eur(sm.cob)}\nPendiente: ${eur(Math.max(0, r2(sm.total - sm.cob)))}\n\nTe adjunto el archivo con el detalle.`;
   const mail = S.set.gestor ? `<a class="btn alt" href="${esc('mailto:' + encodeURIComponent(S.set.gestor) + '?subject=' + encodeURIComponent('Ventas de ' + label + ' · ' + (S.farmer.n || '')) + '&body=' + encodeURIComponent(body))}">Escribir a tu gestor</a>` : '';
   return `<div class="chips">${[['mes','Este mes'],['mesant','Mes pasado'],['tri','Este trimestre'],['triant','Trimestre pasado']].map(([k, l]) => `<button class="chip" type="button" data-period="${k}" aria-pressed="${gestorPeriod === k}">${l}</button>`).join('')}</div>
   <div class="sum"><div><span class="muted">Ventas entregadas</span><b>${rows.length}</b></div><div><span class="muted">Total</span><b>${eur(sm.total)}</b></div><div><span class="muted">Cobrado</span><b>${eur(sm.cob)}</b></div><div><span class="muted">Pendiente</span><b>${eur(Math.max(0, r2(sm.total - sm.cob)))}</b></div></div>
-  <p class="muted">Base ${eur(sm.base)}${sm.iva ? ` + IVA 4 % ${eur(sm.iva)}` : ''}${sm.comp ? ` + compensación agraria ${eur(sm.comp)}` : ''}.</p>
+  <p class="muted">Base ${eur(sm.base)}${sm.iva ? ` + IVA 4 % ${eur(sm.iva)}` : ''}${sm.comp ? ` + compensación agraria ${eur(sm.comp)}` : ''}.</p>
   <div class="stackbtns"><button class="btn" type="button" id="csvBtn">Descargar el archivo para tu gestor</button>${mail}</div>
   <p class="muted">${S.set.gestor ? 'El email se abre escrito; adjunta el archivo que acabas de descargar.' : 'Pon el email de tu gestor en Facturación para escribirle desde aquí.'}</p>`;
 }
@@ -407,7 +407,7 @@ function vMas(){
   <label class="switch" for="hc"><input type="checkbox" id="hc"${S.set.hc ? ' checked' : ''}>Más contraste</label>
   <p class="muted">${'speechSynthesis' in window ? 'El botón del altavoz, arriba, lee en voz alta lo que hay en pantalla.' : 'Este teléfono no permite leer en voz alta desde la app; puedes usar el lector de pantalla del propio móvil.'}</p>`;
   const fact = `<p class="muted">El régimen de IVA te lo confirma tu gestor. La mayoría de agricultores autónomos están en el régimen agrario.</p>
-  <div class="chips"><button class="chip" type="button" data-reg="reagp" aria-pressed="${S.set.regimen === 'reagp'}">Régimen agrario (compensación 12 %)</button><button class="chip" type="button" data-reg="general" aria-pressed="${S.set.regimen === 'general'}">Régimen general (factura con IVA 4 %)</button></div>
+  <div class="chips"><button class="chip" type="button" data-reg="reagp" aria-pressed="${S.set.regimen === 'reagp'}">Régimen agrario (compensación 12 %)</button><button class="chip" type="button" data-reg="general" aria-pressed="${S.set.regimen === 'general'}">Régimen general (factura con IVA 4 %)</button></div>
   <label for="setNif">Tu NIF</label><input type="text" id="setNif" maxlength="12" autocomplete="off" autocapitalize="characters" value="${esc(S.set.nif)}">
   <label for="setDir">Tu dirección fiscal</label><input type="text" id="setDir" maxlength="120" value="${esc(S.set.dir)}">
   <label for="setIban">Tu cuenta para transferencias (IBAN)</label><input type="text" id="setIban" maxlength="34" autocomplete="off" autocapitalize="characters" value="${esc(S.set.iban)}">
@@ -431,7 +431,7 @@ function vMas(){
   ${sec('clientes', 'Clientes', `${S.clients.length} cliente${S.clients.length === 1 ? '' : 's'}${deben ? ' · te deben ' + eur(deben) : ''}`, clientes)}
   ${sec('gestor', 'Para tu gestor', 'El archivo de ventas del mes o del trimestre', gestorBlock())}
   ${sec('ver', 'Ver mejor', 'Letra más grande y más contraste', ver)}
-  ${sec('fact', 'Facturación', S.set.regimen === 'general' ? 'Régimen general, IVA 4 %' : 'Régimen agrario, compensación 12 %', fact)}
+  ${sec('fact', 'Facturación', S.set.regimen === 'general' ? 'Régimen general, IVA 4 %' : 'Régimen agrario, compensación 12 %', fact)}
   ${sec('finca', 'Tu finca', 'Foto, nombre y fincas', finca)}
   ${sec('voz', 'Voz', S.demoVoice ? 'Voz de demostración activada' : 'Dictado del teléfono', voz)}
   ${sec('datos', 'Tus datos', 'Copia de seguridad y finca de ejemplo', datos)}</div>
@@ -511,8 +511,8 @@ function docText(kind, o){
   const c = cli(o.c), t = tot(o), fn = S.farmer.n || 'Titular', pu = S.farmer.pueblo || '', hoy = fmtD(isoDays(0));
   const lineas = o.items.map(i => `  ${name(prod(i.p))}: ${num(i.kg)} kg × ${eur(i.pr)}/kg = ${eur(r2(i.kg * i.pr))}`).join('\n');
   const pago = `Forma de pago: ${o.pay.m || 'transferencia'}${S.set.iban ? '\nIBAN: ' + S.set.iban : ''}${dueOf(o) ? '\nFecha de pago: ' + fmtD(dueOf(o)) : ''}`;
-  if (kind === 'factura') return `FACTURA ${o.inv.num}\n(VERSIÓN PARA ENSEÑAR: NO VÁLIDA COMO FACTURA)\n\nFecha de expedición: ${fmtD(o.inv.date)}\nFecha de la operación: ${fmtD(o.delivered || o.inv.date)}\n\nEmisor: ${fn}\nNIF: ${S.set.nif}\nDomicilio: ${S.set.dir}\n\nCliente: ${c.n}\nNIF: ${c.nif}\nDomicilio: ${c.dir}\n\n${lineas}\n\nBase imponible: ${eur(t.base)}\nIVA 4 %: ${eur(t.iva)}\nTotal: ${eur(t.total)}\n\n${pago}`;
-  if (kind === 'recibo') return `RECIBO DE COMPENSACIÓN · RÉGIMEN ESPECIAL DE LA AGRICULTURA, GANADERÍA Y PESCA\n\nN.º ${o.id} · Fecha: ${hoy}\nExpedidor (comprador): ${c.n}${c.z ? ', ' + c.z : ''} · NIF ${c.nif || 'del comprador'}\nTitular de la explotación: ${fn}${pu ? ', ' + pu : ''} · NIF ${S.set.nif || 'del titular'}\nEl titular está acogido al régimen especial de la agricultura, ganadería y pesca.\n\nEntrega:\n${lineas}\n\nImporte de la entrega: ${eur(t.base)}\nCompensación (12 %): ${eur(t.comp)}\nTotal: ${eur(t.total)}\n\nFirma del titular:`;
+  if (kind === 'factura') return `FACTURA ${o.inv.num}\n(VERSIÓN PARA ENSEÑAR: NO VÁLIDA COMO FACTURA)\n\nFecha de expedición: ${fmtD(o.inv.date)}\nFecha de la operación: ${fmtD(o.delivered || o.inv.date)}\n\nEmisor: ${fn}\nNIF: ${S.set.nif}\nDomicilio: ${S.set.dir}\n\nCliente: ${c.n}\nNIF: ${c.nif}\nDomicilio: ${c.dir}\n\n${lineas}\n\nBase imponible: ${eur(t.base)}\nIVA 4 %: ${eur(t.iva)}\nTotal: ${eur(t.total)}\n\n${pago}`;
+  if (kind === 'recibo') return `RECIBO DE COMPENSACIÓN · RÉGIMEN ESPECIAL DE LA AGRICULTURA, GANADERÍA Y PESCA\n\nN.º ${o.id} · Fecha: ${hoy}\nExpedidor (comprador): ${c.n}${c.z ? ', ' + c.z : ''} · NIF ${c.nif || 'del comprador'}\nTitular de la explotación: ${fn}${pu ? ', ' + pu : ''} · NIF ${S.set.nif || 'del titular'}\nEl titular está acogido al régimen especial de la agricultura, ganadería y pesca.\n\nEntrega:\n${lineas}\n\nImporte de la entrega: ${eur(t.base)}\nCompensación (12 %): ${eur(t.comp)}\nTotal: ${eur(t.total)}\n\nFirma del titular:`;
   if (kind === 'justificante') return `JUSTIFICANTE DE VENTA\n\nN.º ${o.id} · Fecha: ${hoy}\nVende: ${fn}${pu ? ', ' + pu : ''}\nCompra: ${c.n}\n\n${lineas}\n\nTotal: ${eur(t.total)} (venta directa del agricultor, sin IVA)\n${pago}`;
   if (kind === 'dat') return `DOCUMENTO DE ACOMPAÑAMIENTO AL TRANSPORTE\n\nFecha: ${hoy}\nOrigen: ${S.fincas[0].n}${pu ? ', ' + pu : ''} (Málaga) · registro de la explotación del titular\nTitular: ${fn}\nDestino: ${c.n}${c.z ? ', ' + c.z : ''}\nProducto y cantidad:\n${o.items.map(i => `  ${name(prod(i.p))}: ${num(i.kg)} kg`).join('\n')}\nTransporte: ${ENTREGAS[o.e] || ''}`;
   return `CONTRATO ALIMENTARIO (modelo para revisar con tu asesor)\n\nVendedor: ${fn}, productor${pu ? ' de ' + pu : ''}${S.set.nif ? ' · NIF ' + S.set.nif : ''}\nComprador: ${c.n}${c.nif ? ' · NIF ' + c.nif : ''}\nProducto: fruta subtropical, según pedidos\nPrecio: el de cada pedido, nunca inferior al coste efectivo de producción del vendedor\nPago: como máximo a 30 días desde la entrega (producto perecedero)\nDuración: campaña en curso\nFecha: ${hoy}\n\nFirmas:`;
@@ -521,8 +521,8 @@ function papeles(o){
   const c = cli(o.c), gen = (o.reg || S.set.regimen) === 'general';
   const acum = S.orders.filter(x => x.c === o.c && !['rechazado','nuevo'].includes(x.st)).reduce((a, x) => a + tot(x).total, 0) + (S.prev[o.c] || 0);
   const docs = [];
-  if (gen) docs.push(o.inv ? ['factura', 'Factura ' + o.inv.num, 'Con IVA del 4 % de la fruta fresca. Mándasela a tu cliente y entra en el paquete de tu gestor.'] : ['emitir', 'Factura', 'Todavía sin hacer. Se numera sola, en orden, y el número ya no cambia.']);
-  else if (c.t === 'neg') docs.push(['recibo', 'Recibo de compensación agraria (12 %)', 'En el régimen agrario no haces factura: el comprador emite este recibo y tú lo firmas. Jarquía lo deja relleno.']);
+  if (gen) docs.push(o.inv ? ['factura', 'Factura ' + o.inv.num, 'Con IVA del 4 % de la fruta fresca. Mándasela a tu cliente y entra en el paquete de tu gestor.'] : ['emitir', 'Factura', 'Todavía sin hacer. Se numera sola, en orden, y el número ya no cambia.']);
+  else if (c.t === 'neg') docs.push(['recibo', 'Recibo de compensación agraria (12 %)', 'En el régimen agrario no haces factura: el comprador emite este recibo y tú lo firmas. Jarquía lo deja relleno.']);
   else docs.push(['justificante', 'Justificante de venta', 'En el régimen agrario la venta a particulares no lleva factura. Si el cliente quiere un papel, este le sirve.']);
   docs.push(['dat', 'Documento de acompañamiento al transporte', 'Para que la fruta viaje con su origen acreditado.']);
   if (acum >= 1000) docs.push(['contrato', 'Contrato alimentario', `Con este cliente llevas ${eur(acum)} esta campaña: la ley de la cadena pide contrato por escrito antes de entregar.`]);
@@ -603,7 +603,7 @@ function newOrderSheet(){
   openSheet(`<h2>Apuntar un pedido</h2><label for="oc" class="first">Cliente</label><select id="oc">${S.clients.map(c => `<option value="${esc(c.id)}">${esc(c.n)}</option>`).join('')}</select>
   <label for="op">Fruta</label><select id="op">${av.map(p => `<option value="${p.id}">${name(p)} (tienes ${num(S.stock[p.id])} kg)</option>`).join('')}</select>
   <label for="ok">Kilos</label><input type="number" id="ok" min="1" max="99999" step="1" inputmode="numeric" value="10">
-  <div class="btns"><button class="btn" type="button" id="saveOrder">Guardar como nuevo</button><button class="btn alt" type="button" data-close="1">Cancelar</button></div>`, 'Apuntar un pedido');
+  <div class="btns"><button class="btn" type="button" id="saveOrder">Guardar el pedido</button><button class="btn alt" type="button" data-close="1">Cancelar</button></div>`, 'Apuntar un pedido');
 }
 function welcome(){
   openSheet(`<div class="welcome"><img class="scene photo" src="fotos/bienvenida-aguacate-mar.jpg" alt="Aguacate en el árbol, con bancales y el mar al fondo" width="960" height="450"><h2>Te damos la bienvenida a Jarquía</h2><ol class="steps"><li><span class="tile">${mic(26)}</span>Apunta lo que coges, hablando</li><li><span class="tile">${ai('vender')}</span>Ofrécelo a tus clientes por WhatsApp</li><li><span class="tile">${ai('euro')}</span>Cobra y ten los papeles hechos</li></ol></div>
@@ -648,7 +648,7 @@ function buyerTotal(){
   const c = cli(sel.value), t = c.t === 'neg' ? 'neg' : 'part'; let base = 0;
   P.forEach(p => { const pr = view.querySelector(`[data-pr="${p.id}"]`); if (pr) pr.innerHTML = `<b class="sticker">${eur(price(p, t) * p.caja)}</b><span class="per">caja de ${p.caja} kg<br>${eur(price(p, t))}/kg</span>`; const q = $('q-' + p.id); if (q) base += Number(q.textContent) * p.caja * price(p, t); });
   const comp = t === 'neg' ? Math.round(base * 12) / 100 : 0;
-  $('totBuyer').textContent = eur(base + comp); $('totNote').textContent = comp ? `Incluye ${eur(comp)} de compensación agraria (12 %)` : 'Sin IVA: venta directa del agricultor';
+  $('totBuyer').textContent = eur(base + comp); $('totNote').textContent = comp ? `Incluye ${eur(comp)} de compensación agraria (12 %)` : 'Sin IVA: venta directa del agricultor';
 }
 
 /* ---------- eventos ---------- */
